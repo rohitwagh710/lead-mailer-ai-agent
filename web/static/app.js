@@ -36,6 +36,27 @@
     });
   });
 
+  // dismiss flash messages
+  document.querySelectorAll("[data-dismiss]").forEach(function (b) {
+    b.addEventListener("click", function () { b.closest(".flash").remove(); });
+  });
+
+  // mobile sidebar
+  var menu = document.querySelector("[data-menu]");
+  var side = document.getElementById("sidebar");
+  if (menu && side) {
+    var scrim = null;
+    var close = function () { side.classList.remove("open"); if (scrim) { scrim.remove(); scrim = null; } };
+    menu.addEventListener("click", function () {
+      side.classList.add("open");
+      scrim = document.createElement("div");
+      scrim.className = "scrim";
+      scrim.addEventListener("click", close);
+      document.body.appendChild(scrim);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  }
+
   // prevent double submit
   document.querySelectorAll("form[data-once]").forEach(function (form) {
     form.addEventListener("submit", function () {
@@ -58,8 +79,12 @@
         log.textContent = d.log || "Waiting to start...";
         if (atBottom) log.scrollTop = log.scrollHeight;
         status.textContent = d.status.charAt(0).toUpperCase() + d.status.slice(1);
-        status.className = "tag " + d.status;
-        if (d.summary) { summary.textContent = d.summary; summary.classList.remove("hidden"); }
+        status.className = "tag " + (d.status === "done" ? "done-job" : d.status);
+        if (d.summary) {
+          summary.textContent = d.summary;
+          summary.classList.remove("hidden");
+          summary.classList.toggle("success", d.status === "done");
+        }
         if (d.status === "queued" || d.status === "running") setTimeout(poll, 2500);
         else document.querySelectorAll("[data-while-running]").forEach(function (x) { x.classList.add("hidden"); });
       }).catch(function () { setTimeout(poll, 5000); });

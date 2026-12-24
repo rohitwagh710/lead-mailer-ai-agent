@@ -22,6 +22,7 @@ from models import (DEFAULT_FIRST, DEFAULT_FOLLOW1, DEFAULT_FOLLOW2, DEFAULT_LIN
                     STATUS_LABELS, Job, Lead, SendEvent, Suppression, User, db, utcnow)
 from security import (decrypt, encrypt, mail_configured, make_token, password_problem, read_token,
                       send_platform_mail)
+from icons import icon
 from worker import queue_job, start_in_thread, user_busy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -198,6 +199,7 @@ def register_routes(app):
         from markupsafe import Markup
         return {"app_name": app.config["APP_NAME"], "STATUS_LABELS": STATUS_LABELS,
                 "contact_email": app.config["CONTACT_EMAIL"],
+                "icon": icon,
                 "csrf": lambda: Markup('<input type="hidden" name="csrf_token" value="%s">' % generate_csrf())}
 
     @app.after_request

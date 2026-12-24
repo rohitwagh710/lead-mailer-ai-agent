@@ -1,33 +1,41 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1>Find local businesses and email them, one personal message at a time.</h1>
-  <p>Choose a place and a type of business. {{ app_name }} finds them on OpenStreetMap, looks up a contact email on their website, writes one sentence about their work, and sends your email from your own Gmail. It checks for replies and follows up for you.</p>
-  <div class="row actions">
+  <span class="eyebrow">{{ icon('mail', 14) }}Personal B2B outreach</span>
+  <h1>Find local businesses and email each one a personal message, from your own Gmail.</h1>
+  <p>Pick a place and a type of business. {{ app_name }} finds them on OpenStreetMap, looks up a contact email on their website, writes one sentence about their work, and sends your email. It checks for replies and follows up for you.</p>
+  <div class="actions">
     <a class="btn primary" href="{{ url_for('signup') }}">Create a free account</a>
-    <a class="btn" href="{{ url_for('help_page') }}">Read the guide</a>
+    <a class="btn" href="{{ url_for('help_page') }}">{{ icon('book') }}Read the guide</a>
   </div>
 </section>
 
-<div class="grid-2">
-  <section class="card stack">
-    <h2>How it works</h2>
+<div class="features">
+  <div class="card feature"><div class="fi">{{ icon('search') }}</div><h2>Find</h2><p>Businesses of any type in any town, with their website, phone and a contact email where one is listed.</p></div>
+  <div class="card feature"><div class="fi">{{ icon('pen') }}</div><h2>Personalise</h2><p>One accurate sentence about each business, written from its own website, inside the email you wrote.</p></div>
+  <div class="card feature"><div class="fi">{{ icon('reply') }}</div><h2>Follow up</h2><p>Replies, bounces and unsubscribes are detected. Everyone else gets up to two polite follow-ups in the same thread.</p></div>
+</div>
+
+<div class="grid-2 mb-xl">
+  <section class="card">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-desc">About 15 minutes to set up the first time.</p>
     <ol class="how">
-      <li><b>Set up once.</b> <span class="muted">Your name, company and email text. Connect Gmail with an App Password.</span></li>
-      <li><b>Find businesses.</b> <span class="muted">For example "restaurant" in "Bristol, UK". Each result gets checked for an email address.</span></li>
-      <li><b>Check and send.</b> <span class="muted">Preview every email before it goes. Sending is spaced out and limited per day.</span></li>
-      <li><b>Follow up.</b> <span class="muted">Replies, bounces and unsubscribes are detected. Everyone else gets up to two polite follow-ups.</span></li>
+      <li><b>Set up once</b><span>Your name, company and email text. Connect Gmail with an App Password.</span></li>
+      <li><b>Find businesses</b><span>For example "restaurant" in "Bristol, UK".</span></li>
+      <li><b>Preview and send</b><span>Check every email first. Sending is spaced out and limited per day.</span></li>
+      <li><b>Follow up</b><span>By hand or automatically every day.</span></li>
     </ol>
   </section>
-  <section class="card stack">
-    <h2>Built to be used responsibly</h2>
-    <ul class="prose">
-      <li>Every email includes a way to opt out, and opted-out addresses are never contacted again.</li>
-      <li>Daily sending limits and random gaps between emails protect your Gmail account.</li>
-      <li>Your Gmail App Password and AI key are stored encrypted. Your data is visible only to you.</li>
-      <li>You can export or delete all your data at any time.</li>
+  <section class="card">
+    <h2 class="section-title">Built to be used responsibly</h2>
+    <p class="section-desc">Safe for your Gmail account and fair to the people you contact.</p>
+    <ul class="list plain">
+      <li>{{ icon('check') }}<div class="grow">Every email includes an opt-out, and opted-out addresses are never contacted again.</div></li>
+      <li>{{ icon('check') }}<div class="grow">Daily limits and random gaps between emails protect your Gmail account.</div></li>
+      <li>{{ icon('shield') }}<div class="grow">Passwords and keys are stored encrypted. Your data is visible only to you.</div></li>
+      <li>{{ icon('download') }}<div class="grow">Export or delete all your data at any time.</div></li>
     </ul>
-    <p class="muted">Free to use. Search uses OpenStreetMap. AI writing uses your own free Google AI key.</p>
   </section>
 </div>
 {% endblock %}

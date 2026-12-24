@@ -1,32 +1,38 @@
 {% extends "base.html" %}
 {% block title %}Find businesses{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Find businesses</h1><p>Search OpenStreetMap for a type of business in one area. Nothing is sent at this step.</p></div></div>
-<div class="grid-2">
-  <form method="post" class="card" data-once>
+<div class="page-head"><div><h1>Find businesses</h1><p>Search one area for one type of business. Nothing is sent at this step.</p></div>
+  <a class="btn" href="{{ url_for('leads_import') }}">{{ icon('upload') }}Import a CSV instead</a></div>
+<div class="grid-main">
+  <form method="post" class="card flush" data-once>
     {{ csrf() }}
-    <label class="field"><span>Location</span>
-      <input type="text" name="location" value="{{ form.location }}" placeholder="Bristol, UK" required maxlength="120" autofocus>
-      <small>A town or city with its country works best.</small></label>
-    <label class="field"><span>Type of business</span>
-      <input type="text" name="keyword" value="{{ form.keyword }}" placeholder="restaurant" required maxlength="60" list="kw">
-      <datalist id="kw">{% for k in keywords %}<option value="{{ k }}">{% endfor %}</datalist>
-      <small>Pick a suggestion for the most accurate results. Other words search business names.</small></label>
-    <label class="field"><span>How many to save</span>
-      <input type="number" name="max" value="{{ form.max }}" min="1" max="100" required>
-      <small>About 3 to 5 in every 10 businesses list an email on their website.</small></label>
-    <div class="actions"><button class="btn primary" type="submit" data-busy="Starting...">Start search</button></div>
+    <div class="card-head"><h2>New search</h2></div>
+    <div class="card-body">
+      <label class="field"><span>Location</span>
+        <input type="text" name="location" value="{{ form.location }}" placeholder="Bristol, UK" required maxlength="120" autofocus>
+        <small>A town or city with its country works best.</small></label>
+      <div class="grid-fields">
+        <label class="field"><span>Type of business</span>
+          <input type="text" name="keyword" value="{{ form.keyword }}" placeholder="restaurant" required maxlength="60" list="kw">
+          <datalist id="kw">{% for k in keywords %}<option value="{{ k }}">{% endfor %}</datalist>
+          <small>Choose a suggestion for best results.</small></label>
+        <label class="field"><span>How many to save</span>
+          <input type="number" name="max" value="{{ form.max }}" min="1" max="100" required>
+          <small>Up to 100 per search.</small></label>
+      </div>
+    </div>
+    <div class="card-foot"><button class="btn primary" type="submit" data-busy="Starting...">{{ icon('search') }}Start search</button>
+      <span class="muted">Takes a few minutes. You can leave the page.</span></div>
   </form>
-  <div class="card stack">
-    <h2>What happens</h2>
+  <div class="card">
+    <h2 class="section-title">What happens</h2>
+    <p class="section-desc">Every result is checked before it reaches your leads.</p>
     <ol class="how">
-      <li>The area is located on the map.</li>
-      <li>Businesses of that type inside it are listed.</li>
-      <li>Each website is checked for a contact email. Addresses like privacy@ or press@ are ignored.</li>
-      <li>Results are added to your Leads. Businesses you already have are skipped.</li>
+      <li><b>Locate the area</b><span>The town is found on OpenStreetMap.</span></li>
+      <li><b>List businesses</b><span>Every business of that type inside the area.</span></li>
+      <li><b>Find an email</b><span>Each website is checked. privacy@, press@ and similar inboxes are ignored.</span></li>
+      <li><b>Save to Leads</b><span>Businesses you already have are skipped. Around 3 to 5 in 10 list an email.</span></li>
     </ol>
-    <p class="muted">A search of 20 takes a few minutes. You can leave the page; it keeps running.</p>
-    <p class="muted">Have your own list? <a href="{{ url_for('leads_import') }}">Import a CSV file</a>.</p>
   </div>
 </div>
 {% endblock %}

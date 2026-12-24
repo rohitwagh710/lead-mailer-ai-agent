@@ -1,22 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Activity{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Activity</h1><p>Searches, sending and follow-ups. Each runs in the background.</p></div></div>
+<div class="page-head"><div><h1>Activity</h1><p>Searches, sending and follow-ups run in the background.</p></div></div>
+<div class="card flush">
 {% if jobs %}
-<div class="table-wrap">
-  <table>
-    <thead><tr><th>Task</th><th>Status</th><th>Result</th><th>Started</th></tr></thead>
-    <tbody>
-    {% for j in jobs %}
-      <tr>
-        <td><a href="{{ url_for('job_detail', job_id=j.id) }}">{{ {'find':'Search','send':'Send','followup':'Follow-up','sync':'Sheet update'}[j.kind] }}</a></td>
-        <td><span class="tag {{ j.status }}">{{ j.status|capitalize }}</span></td>
-        <td class="muted">{{ j.summary or '' }}</td>
-        <td class="nowrap muted">{{ j.created_at.strftime('%d %b %H:%M') }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Task</th><th>Status</th><th>Result</th><th>Started</th></tr></thead>
+      <tbody>
+      {% for j in jobs %}
+        <tr>
+          <td><a class="name" href="{{ url_for('job_detail', job_id=j.id) }}">{% include "_jobname.html" %}</a></td>
+          <td><span class="tag {{ 'done-job' if j.status == 'done' else j.status }}">{{ j.status|capitalize }}</span></td>
+          <td class="muted">{{ j.summary or '' }}</td>
+          <td class="nowrap muted num">{{ j.created_at.strftime('%d %b, %H:%M') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><div class="icon">{{ icon('activity', 20) }}</div><h2>No activity yet</h2><p>Start a search and it will show up here with a live log.</p>
+    <div class="row"><a class="btn primary" href="{{ url_for('find') }}">{{ icon('search') }}Find businesses</a></div></div>
+{% endif %}
 </div>
-{% else %}<div class="card"><p class="muted">Nothing yet.</p></div>{% endif %}
 {% endblock %}

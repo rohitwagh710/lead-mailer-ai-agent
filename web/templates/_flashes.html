@@ -1,0 +1,6 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="flash {{ cat }}" role="status">{{ icon('alert' if cat == 'error' else 'info') }}<div>{{ msg }}</div>
+      <button type="button" class="x" data-dismiss aria-label="Dismiss">{{ icon('x', 14) }}</button></div>
+  {% endfor %}
+{% endwith %}

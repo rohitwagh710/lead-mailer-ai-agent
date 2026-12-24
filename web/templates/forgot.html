@@ -1,13 +1,11 @@
 {% extends "auth_base.html" %}
 {% block title %}Reset password{% endblock %}
 {% block content %}
-<div class="stack-lg">
-  <div class="stack-sm"><h1>Reset your password</h1><p class="muted">Enter the email you signed up with. We will send you a link to choose a new password.</p></div>
-  <form method="post" class="card" data-once>
-    {{ csrf() }}
-    <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required autofocus></label>
-    <div class="actions"><button class="btn primary block" type="submit">Send reset link</button></div>
-  </form>
-  <p class="muted"><a href="{{ url_for('login') }}">Back to log in</a></p>
-</div>
+<div class="auth-head"><h1>Reset your password</h1><p>Enter the email you signed up with and we'll send you a reset link.</p></div>
+<form method="post" class="card" data-once>
+  {{ csrf() }}
+  <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required autofocus></label>
+  <div class="actions"><button class="btn primary block" type="submit">Send reset link</button></div>
+</form>
+<p class="auth-alt"><a href="{{ url_for('login') }}">Back to log in</a></p>
 {% endblock %}

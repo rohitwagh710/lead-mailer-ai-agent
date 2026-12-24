@@ -1,17 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Import{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Import a list</h1><p>Add businesses you found yourself, for example from Google Maps or Companies House.</p></div></div>
-<div class="grid-2">
-  <form method="post" enctype="multipart/form-data" class="card" data-once>
+<a class="crumb" href="{{ url_for('leads') }}">{{ icon('arrow-left', 14) }}Leads</a>
+<div class="page-head"><div><h1>Import a list</h1><p>Add businesses you found yourself, for example on Google Maps or Companies House.</p></div></div>
+<div class="grid-main">
+  <form method="post" enctype="multipart/form-data" class="card flush" data-once>
     {{ csrf() }}
-    <label class="field"><span>CSV file</span><input type="file" name="file" accept=".csv,text/csv" required>
-      <small>Up to 2 MB and 2,000 rows. Duplicates of existing emails are skipped.</small></label>
-    <div class="actions"><button class="btn primary" type="submit">Import</button></div>
+    <div class="card-head"><h2>Upload CSV</h2></div>
+    <div class="card-body">
+      <label class="field"><span>CSV file</span><input type="file" name="file" accept=".csv,text/csv" required>
+        <small>Up to 2 MB and 2,000 rows. Emails you already have are skipped.</small></label>
+    </div>
+    <div class="card-foot"><button class="btn primary" type="submit">{{ icon('upload') }}Import</button></div>
   </form>
   <div class="card stack">
-    <h2>File format</h2>
-    <p class="muted">The first row holds column names. Only <b>name</b> is required.</p>
+    <div><h2 class="section-title">File format</h2><p class="muted">First row holds the column names. Only <b>name</b> is required.</p></div>
     <pre class="code">name,email,website,contact_name,city,keyword,about
 Managed Water,info@example.co.uk,example.co.uk,Keith,Bristol,water safety,"Legionella risk assessments"</pre>
     <p class="muted"><b>about</b> is a short description that helps the AI write the personal line.</p>

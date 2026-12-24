@@ -1,29 +1,21 @@
 {% extends "auth_base.html" %}
 {% block title %}Create account{% endblock %}
 {% block content %}
-<div class="stack-lg">
-  <div class="stack-sm">
-    <h1>Create your account</h1>
-    <p class="muted">Free. You connect your own Gmail later, so emails go out from your address.</p>
-  </div>
-  <form method="post" class="card" data-once>
-    {{ csrf() }}
-    <label class="field"><span>Work email</span>
-      <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required autofocus maxlength="255">
-    </label>
-    <label class="field"><span>Password</span>
-      <input type="password" name="password" id="pw1" autocomplete="new-password" required minlength="10">
-      <small>At least 10 characters, with letters and numbers or symbols. <button type="button" class="btn link" data-toggle-password="pw1">Show</button></small>
-    </label>
-    <label class="field"><span>Repeat password</span>
-      <input type="password" name="password2" autocomplete="new-password" required minlength="10">
-    </label>
-    <label class="field check">
-      <input type="checkbox" name="terms" value="1" required>
-      <span class="muted">I agree to the <a href="{{ url_for('terms') }}" target="_blank">terms</a> and <a href="{{ url_for('privacy') }}" target="_blank">privacy policy</a>, and I will only email businesses in line with the law where I work.</span>
-    </label>
-    <div class="actions"><button class="btn primary block" type="submit" data-busy="Creating account...">Create account</button></div>
-  </form>
-  <p class="muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
-</div>
+<div class="auth-head"><h1>Create your account</h1><p>Free to use. Emails are sent from your own Gmail.</p></div>
+<form method="post" class="card" data-once>
+  {{ csrf() }}
+  <label class="field"><span>Work email</span>
+    <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required autofocus maxlength="255" placeholder="you@company.com"></label>
+  <label class="field"><span>Password</span>
+    <input type="password" name="password" id="pw1" autocomplete="new-password" required minlength="10">
+    <small>At least 10 characters, with letters and numbers or symbols. <button type="button" class="btn link" data-toggle-password="pw1">Show</button></small></label>
+  <label class="field"><span>Repeat password</span>
+    <input type="password" name="password2" autocomplete="new-password" required minlength="10"></label>
+  <label class="field check">
+    <input type="checkbox" name="terms" value="1" required>
+    <span class="muted">I agree to the <a href="{{ url_for('terms') }}" target="_blank">terms</a> and <a href="{{ url_for('privacy') }}" target="_blank">privacy policy</a>, and I will only email businesses in line with the law where I work.</span>
+  </label>
+  <div class="actions"><button class="btn primary block" type="submit" data-busy="Creating account...">Create account</button></div>
+</form>
+<p class="auth-alt">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
 {% endblock %}

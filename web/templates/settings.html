@@ -1,184 +1,212 @@
 {% extends "base.html" %}
 {% block title %}Settings{% endblock %}
+{% macro head(title, desc) %}<div class="card-head"><div><h2>{{ title }}</h2>{% if desc %}<p>{{ desc }}</p>{% endif %}</div></div>{% endmacro %}
 {% block content %}
-<div class="page-head"><div><h1>Settings</h1><p>{{ dict(sections)[section] }}</p></div></div>
+<div class="page-head"><div><h1>Settings</h1><p>Set up once. Change anything later.</p></div></div>
 <div class="settings">
-  <nav class="side" aria-label="Settings">
+  <nav class="settings-nav" aria-label="Settings sections">
     {% for key, label in sections %}<a href="{{ url_for('settings', section=key) }}" class="{{ 'active' if key == section }}">{{ label }}</a>{% endfor %}
   </nav>
 
-  <div class="medium stack">
+  <div class="settings-body stack">
   {% if section == 'profile' %}
-    <form method="post" class="card">
+    <form method="post" class="card flush">
       {{ csrf() }}
-      <p class="muted">Used in the email signature and to describe your company to the AI.</p>
-      <div class="grid-2 actions">
-        <label class="field"><span>Your name</span><input type="text" name="sender_name" value="{{ u.sender_name }}" placeholder="Raj" required maxlength="120"></label>
-        <label class="field"><span>Your job title</span><input type="text" name="sender_title" value="{{ u.sender_title }}" placeholder="Tech Lead" maxlength="120"></label>
+      {{ head('Profile', 'Used in your email signature and to describe your company to the AI.') }}
+      <div class="card-body">
+        <div class="grid-fields">
+          <label class="field"><span>Your name</span><input type="text" name="sender_name" value="{{ u.sender_name }}" placeholder="Raj" required maxlength="120"></label>
+          <label class="field"><span>Job title</span><input type="text" name="sender_title" value="{{ u.sender_title }}" placeholder="Tech Lead" maxlength="120"></label>
+        </div>
+        <label class="field"><span>Company name</span><input type="text" name="company_name" value="{{ u.company_name }}" placeholder="Vishverse AI" required maxlength="160"></label>
+        <label class="field"><span>What your company does</span>
+          <input type="text" name="company_description" value="{{ u.company_description }}" maxlength="400"
+                 placeholder="a UK-based AI solutions company helping businesses improve efficiency through AI automation">
+          <small>Follows "I'm the Tech Lead of Vishverse AI, ..." in your email. Start with "a" or "an".</small></label>
       </div>
-      <label class="field"><span>Company name</span><input type="text" name="company_name" value="{{ u.company_name }}" placeholder="Vishverse AI" required maxlength="160"></label>
-      <label class="field"><span>What your company does</span>
-        <input type="text" name="company_description" value="{{ u.company_description }}" maxlength="400"
-               placeholder="a UK-based AI solutions company helping businesses improve efficiency through AI automation">
-        <small>Written to follow "I'm the Tech Lead of Vishverse AI, ..." in your email. Start with "a" or "an".</small></label>
-      <div class="actions"><button class="btn primary" type="submit">Save</button></div>
+      <div class="card-foot"><button class="btn primary" type="submit">Save changes</button></div>
     </form>
 
   {% elif section == 'gmail' %}
-    <form method="post" class="card" data-once>
+    <form method="post" class="card flush" data-once>
       {{ csrf() }}
-      {% if u.gmail_verified_at %}<div class="notice">Connected: <b>{{ u.gmail_address }}</b>. Emails are sent from this address.</div>{% endif %}
-      <label class="field"><span>Gmail address</span><input type="email" name="gmail_address" value="{{ u.gmail_address }}" placeholder="you@gmail.com" required></label>
-      <label class="field"><span>App Password</span>
-        <input type="password" name="gmail_app_password" id="apppw" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if u.gmail_app_password_enc else 'abcd efgh ijkl mnop' }}">
-        <small>16 letters from Google, not your normal password. <button type="button" class="btn link" data-toggle-password="apppw">Show</button></small></label>
-      <div class="actions">
+      {{ head('Gmail', 'Emails are sent from this address and replies are read from its inbox.') }}
+      <div class="card-body">
+        {% if u.gmail_verified_at %}<div class="notice success">{{ icon('check') }}<div>Connected: <b>{{ u.gmail_address }}</b></div></div>{% endif %}
+        <label class="field"><span>Gmail address</span><input type="email" name="gmail_address" value="{{ u.gmail_address }}" placeholder="you@gmail.com" required></label>
+        <label class="field"><span>App Password</span>
+          <input type="password" name="gmail_app_password" id="apppw" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if u.gmail_app_password_enc else 'abcd efgh ijkl mnop' }}">
+          <small>16 letters from Google, not your normal password. <button type="button" class="btn link" data-toggle-password="apppw">Show</button></small></label>
+      </div>
+      <div class="card-foot">
         <button class="btn primary" type="submit" data-busy="Checking with Gmail...">Check and save</button>
         {% if u.gmail_verified_at %}<button class="btn danger" type="submit" name="disconnect" value="1" formnovalidate data-confirm="Disconnect Gmail? Sending stops until you connect again.">Disconnect</button>{% endif %}
       </div>
     </form>
-    <div class="card stack-sm">
-      <h2>How to get an App Password</h2>
-      <ol class="prose">
-        <li>Open <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Google Account &rsaquo; Security</a> and turn on <b>2-Step Verification</b>.</li>
-        <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">App passwords</a>, type a name such as "Lead Mailer" and press Create.</li>
-        <li>Copy the 16 letters shown and paste them above. Google shows them only once.</li>
+    <div class="card">
+      <h2 class="section-title">How to get an App Password</h2>
+      <ol class="how actions">
+        <li><b>Turn on 2-Step Verification</b><span>In <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Google Account, Security</a>.</span></li>
+        <li><b>Create an App Password</b><span>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">App passwords</a>, name it "Lead Mailer" and press Create.</span></li>
+        <li><b>Paste it above</b><span>Google shows the 16 letters only once.</span></li>
       </ol>
-      <p class="muted">The password is stored encrypted and only used to send your emails and read replies to them. You can remove it at any time here or in your Google account.</p>
+      <p class="muted actions">{{ icon('shield', 14) }} Stored encrypted and used only to send your emails and read replies to them. Remove it here or in your Google account at any time.</p>
     </div>
 
   {% elif section == 'ai' %}
-    <form method="post" class="card" data-once>
+    <form method="post" class="card flush" data-once>
       {{ csrf() }}
-      <p class="muted">The AI writes one sentence about each business from its website. Without a key, a standard sentence based on the business type is used.</p>
-      {% if has_gemini %}<div class="notice">A Google AI key is saved.</div>{% endif %}
-      <label class="field"><span>Google AI (Gemini) API key</span>
-        <input type="password" name="gemini_key" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if has_gemini else 'Paste your key' }}">
-        <small>Free from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Stored encrypted.</small></label>
-      <label class="field"><span>Model</span><input type="text" name="gemini_model" value="{{ u.gemini_model }}">
-        <small>Keep gemini-flash-latest unless you know you need another.</small></label>
-      <label class="field"><span>Pattern for the personal line</span>
-        <textarea name="line_pattern" rows="3">{{ u.line_pattern }}</textarea>
-        <small>Use &lt;angle brackets&gt; for the parts the AI fills in.</small></label>
-      <label class="field"><span>Example sentence you wrote yourself (optional)</span>
-        <textarea name="line_example" rows="3" placeholder="Given Managed Water's work in water safety and Legionella risk management, I believe there could be opportunities to add value through AI automation of ...">{{ u.line_example }}</textarea>
-        <small>One good example teaches the AI your tone.</small></label>
-      <div class="actions">
-        <button class="btn primary" type="submit" data-busy="Checking key...">Save</button>
+      {{ head('AI writing', 'Writes one sentence about each business from its website. Without a key, a standard sentence based on the business type is used.') }}
+      <div class="card-body">
+        {% if has_gemini %}<div class="notice success">{{ icon('check') }}<div>A Google AI key is saved.</div></div>{% endif %}
+        <div class="grid-fields">
+          <label class="field"><span>Google AI (Gemini) API key</span>
+            <input type="password" name="gemini_key" autocomplete="off" placeholder="{{ 'Saved. Leave empty to keep it.' if has_gemini else 'Paste your key' }}">
+            <small>Free from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</small></label>
+          <label class="field"><span>Model</span><input type="text" name="gemini_model" value="{{ u.gemini_model }}">
+            <small>Keep gemini-flash-latest.</small></label>
+        </div>
+        <label class="field"><span>Pattern for the personal line</span>
+          <textarea name="line_pattern" rows="3">{{ u.line_pattern }}</textarea>
+          <small>Parts in &lt;angle brackets&gt; are filled in by the AI.</small></label>
+        <label class="field"><span>Example you wrote yourself (optional)</span>
+          <textarea name="line_example" rows="3" placeholder="Given Managed Water's work in water safety and Legionella risk management, I believe there could be opportunities to add value through AI automation of ...">{{ u.line_example }}</textarea>
+          <small>One good example teaches the AI your tone.</small></label>
+      </div>
+      <div class="card-foot">
+        <button class="btn primary" type="submit" data-busy="Checking key...">Save changes</button>
         {% if has_gemini %}<button class="btn danger" type="submit" name="remove" value="1" data-confirm="Remove the saved key?">Remove key</button>{% endif %}
       </div>
     </form>
 
   {% elif section == 'email' %}
-    <form method="post" class="card">
+    <form method="post" class="card flush">
       {{ csrf() }}
-      <p class="muted">Placeholders in curly brackets are filled for each business:</p>
-      <div class="chips">{% for p in placeholders %}<span class="chip">{{ '{' ~ p ~ '}' }}</span>{% endfor %}</div>
-      <p class="muted hint">{greeting} becomes "Hi Keith," when you know the contact's name, otherwise "Hi Business team,". {personal_line} is the sentence about their work. An opt-out line is always added at the end.</p>
-      <label class="field"><span>Subject</span><input type="text" name="tpl_subject" value="{{ u.tpl_subject }}" required maxlength="300"></label>
-      <label class="field"><span>First email</span><textarea name="tpl_first" class="tall" required>{{ u.tpl_first }}</textarea></label>
-      <label class="field"><span>Follow-up 1</span><textarea name="tpl_follow1" rows="9">{{ u.tpl_follow1 }}</textarea>
-        <small>Sent as a reply in the same thread, so it has no subject.</small></label>
-      <label class="field"><span>Follow-up 2</span><textarea name="tpl_follow2" rows="8">{{ u.tpl_follow2 }}</textarea></label>
-      <div class="actions">
-        <button class="btn primary" type="submit">Save</button>
+      {{ head('Email content', 'Placeholders in curly brackets are filled in for each business. An opt-out line is always added at the end.') }}
+      <div class="card-body">
+        <div class="chips">{% for p in placeholders %}<span class="chip">{{ '{' ~ p ~ '}' }}</span>{% endfor %}</div>
+        <p class="hint">{greeting} becomes "Hi Keith," when you know the contact's name, otherwise "Hi Business team,". {personal_line} is the sentence about their work.</p>
+        <label class="field actions"><span>Subject</span><input type="text" name="tpl_subject" value="{{ u.tpl_subject }}" required maxlength="300"></label>
+        <label class="field"><span>First email</span><textarea name="tpl_first" class="tall" required>{{ u.tpl_first }}</textarea></label>
+        <label class="field"><span>Follow-up 1</span><textarea name="tpl_follow1" rows="9">{{ u.tpl_follow1 }}</textarea>
+          <small>Sent as a reply in the same thread, so it has no subject.</small></label>
+        <label class="field"><span>Follow-up 2</span><textarea name="tpl_follow2" rows="8">{{ u.tpl_follow2 }}</textarea></label>
+      </div>
+      <div class="card-foot">
+        <button class="btn primary" type="submit">Save changes</button>
         <button class="btn" type="submit" name="reset" value="1" formnovalidate data-confirm="Replace your texts with the default ones?">Restore defaults</button>
       </div>
     </form>
 
   {% elif section == 'sending' %}
-    <form method="post" class="card">
+    <form method="post" class="card flush">
       {{ csrf() }}
-      <div class="grid-2">
-        <label class="field"><span>Emails per day</span><input type="number" name="daily_limit" value="{{ u.daily_limit }}" min="1" max="{{ max_cap }}">
-          <small>Follow-ups count too. Start with 10 on a new Gmail. Maximum {{ max_cap }}.</small></label>
-        <label class="field"><span>Follow-up after (days)</span><input type="number" name="followup_after_days" value="{{ u.followup_after_days }}" min="2" max="30"></label>
-        <label class="field"><span>Shortest gap between emails (seconds)</span><input type="number" name="min_delay" value="{{ u.min_delay }}" min="30" max="600"></label>
-        <label class="field"><span>Longest gap (seconds)</span><input type="number" name="max_delay" value="{{ u.max_delay }}" min="30" max="900"></label>
-        <label class="field"><span>Number of follow-ups</span>
-          <select name="max_followups">{% for n in [0, 1, 2] %}<option value="{{ n }}" {{ 'selected' if u.max_followups == n }}>{{ n }}</option>{% endfor %}</select></label>
-      </div>
-      <div class="actions stack-sm">
+      {{ head('Sending rules', 'Protects your Gmail account. Follow-ups count towards the daily limit.') }}
+      <div class="card-body">
+        <div class="grid-fields">
+          <label class="field"><span>Emails per day</span><input type="number" name="daily_limit" value="{{ u.daily_limit }}" min="1" max="{{ max_cap }}">
+            <small>Start with 10 on a new Gmail. Maximum {{ max_cap }}.</small></label>
+          <label class="field"><span>Follow up after (days)</span><input type="number" name="followup_after_days" value="{{ u.followup_after_days }}" min="2" max="30"></label>
+          <label class="field"><span>Shortest gap (seconds)</span><input type="number" name="min_delay" value="{{ u.min_delay }}" min="30" max="600"></label>
+          <label class="field"><span>Longest gap (seconds)</span><input type="number" name="max_delay" value="{{ u.max_delay }}" min="30" max="900"></label>
+          <label class="field"><span>Number of follow-ups</span>
+            <select name="max_followups">{% for n in [0, 1, 2] %}<option value="{{ n }}" {{ 'selected' if u.max_followups == n }}>{{ n }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Daily run time (UTC)</span>
+            <select name="auto_hour">{% for h in range(24) %}<option value="{{ h }}" {{ 'selected' if u.auto_hour == h }}>{{ '%02d' % h }}:00</option>{% endfor %}</select>
+            <small>UK winter time = UTC. India = UTC + 5:30.</small></label>
+        </div>
         <label class="check"><input type="checkbox" name="auto_run" value="1" {{ 'checked' if u.auto_run }}><span><b>Run every day automatically.</b> Check replies, send due follow-ups, then send new emails up to your daily limit.</span></label>
       </div>
-      <label class="field"><span>Time of the daily run (UTC)</span>
-        <select name="auto_hour">{% for h in range(24) %}<option value="{{ h }}" {{ 'selected' if u.auto_hour == h }}>{{ '%02d' % h }}:00</option>{% endfor %}</select>
-        <small>UK winter time equals UTC; India is UTC + 5:30.</small></label>
-      <div class="actions"><button class="btn primary" type="submit">Save</button></div>
+      <div class="card-foot"><button class="btn primary" type="submit">Save changes</button></div>
     </form>
 
   {% elif section == 'sheet' %}
-    <form method="post" class="card">
+    <form method="post" class="card flush">
       {{ csrf() }}
-      <p class="muted">Optional. Keep a Google Sheet updated with every business, its status and dates. Your own notes in the sheet are never overwritten.</p>
-      <label class="field"><span>Web app URL</span><input type="url" name="sheet_url" value="{{ u.sheet_url }}" placeholder="https://script.google.com/macros/s/.../exec"></label>
-      <div class="actions">
-        <button class="btn primary" type="submit">Save</button>
+      {{ head('Google Sheet', 'Optional. Keeps a sheet updated with every business, its status and dates. Your own notes in the sheet are never overwritten.') }}
+      <div class="card-body">
+        {% if u.sheet_url %}<div class="notice success">{{ icon('check') }}<div>Connected. Companies the sheet shows as already contacted are skipped when sending.</div></div>{% endif %}
+        <label class="field"><span>Web app URL</span><input type="url" name="sheet_url" value="{{ u.sheet_url }}" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      </div>
+      <div class="card-foot">
+        <button class="btn primary" type="submit">Save changes</button>
         {% if u.sheet_url %}<button class="btn danger" type="submit" name="disconnect" value="1" formnovalidate>Disconnect</button>{% endif %}
       </div>
     </form>
     <div class="card stack">
-      <h2>Set up in 5 steps</h2>
-      <ol class="prose">
-        <li>{% if not u.sheet_token %}Press <b>Save</b> above once (even with the field empty) to create your private key.{% else %}Your private key is ready and already inside the script below.{% endif %}</li>
-        <li>Open your Google Sheet, then <b>Extensions &rsaquo; Apps Script</b>. Delete what is there and paste the script below. Save.</li>
-        <li>Press <b>Deploy &rsaquo; New deployment</b>, choose type <b>Web app</b>, set Execute as <b>Me</b> and Who has access <b>Anyone</b>, then Deploy.</li>
-        <li>Allow access when Google asks. On "Google hasn't verified this app", choose Advanced and continue: it is your own script.</li>
-        <li>Copy the Web app URL, paste it above and Save. Then use "Update sheet now" on the overview.</li>
+      <h2 class="section-title">Set up in 5 steps</h2>
+      <ol class="how">
+        <li><b>Create your private key</b><span>{% if not u.sheet_token %}Press Save above once, even with the field empty.{% else %}Done. It is already inside the script below.{% endif %}</span></li>
+        <li><b>Paste the script</b><span>In your sheet: Extensions, Apps Script. Replace everything with the script below and save.</span></li>
+        <li><b>Deploy</b><span>Deploy, New deployment, type Web app. Execute as Me, access Anyone.</span></li>
+        <li><b>Allow access</b><span>If Google says it hasn't verified the app, choose Advanced and continue. It is your own script.</span></li>
+        <li><b>Connect</b><span>Paste the Web app URL above and save.</span></li>
       </ol>
       <div class="row between"><b>Script</b><button class="btn" type="button" data-copy="sheet-script">Copy script</button></div>
       <pre class="code" id="sheet-script">{{ script }}</pre>
     </div>
 
   {% elif section == 'contacts' %}
-    <form method="post" class="card">
+    <form method="post" class="card flush">
       {{ csrf() }}
-      <p class="muted">These addresses are never emailed. People who reply "unsubscribe" and addresses that bounce are added automatically.</p>
-      <label class="field"><span>Add addresses</span><textarea name="emails" rows="3" placeholder="one@example.com, two@example.com"></textarea></label>
-      <div class="actions"><button class="btn primary" type="submit">Add</button></div>
+      {{ head('Do not contact', 'These addresses are never emailed. Unsubscribe replies and bounced addresses are added automatically.') }}
+      <div class="card-body">
+        <label class="field"><span>Add addresses</span><textarea name="emails" rows="3" placeholder="one@example.com, two@example.com"></textarea></label>
+      </div>
+      <div class="card-foot"><button class="btn primary" type="submit">Add</button></div>
     </form>
     {% if supp %}
-    <div class="table-wrap">
-      <table><thead><tr><th>Email</th><th>Reason</th><th>Added</th><th></th></tr></thead><tbody>
-      {% for s in supp %}
-        <tr><td>{{ s.email }}</td><td class="muted">{{ s.reason|capitalize }}</td><td class="muted nowrap">{{ s.created_at.strftime('%d %b %Y') }}</td>
-          <td><form method="post">{{ csrf() }}<button class="btn link" name="remove" value="{{ s.id }}" type="submit" data-confirm="Allow emails to this address again?">Remove</button></form></td></tr>
-      {% endfor %}
-      </tbody></table>
+    <div class="card flush">
+      <div class="table-wrap">
+        <table><thead><tr><th>Email</th><th>Reason</th><th>Added</th><th></th></tr></thead><tbody>
+        {% for s in supp %}
+          <tr><td>{{ s.email }}</td><td class="muted">{{ s.reason|capitalize }}</td><td class="muted nowrap num">{{ s.created_at.strftime('%d %b %Y') }}</td>
+            <td><form method="post">{{ csrf() }}<button class="btn link" name="remove" value="{{ s.id }}" type="submit" data-confirm="Allow emails to this address again?">Remove</button></form></td></tr>
+        {% endfor %}
+        </tbody></table>
+      </div>
     </div>
     {% endif %}
 
   {% elif section == 'account' %}
-    <div class="card stack-sm">
-      <h2>Account</h2>
-      <p>{{ u.email }} &middot; {{ 'confirmed' if u.email_verified else 'not confirmed' }} &middot; member since {{ u.created_at.strftime('%d %b %Y') }}</p>
-      <p><a href="{{ url_for('account_export') }}">Download all my data (JSON)</a></p>
+    <div class="card flush">
+      {{ head('Account') }}
+      <div class="card-body">
+        <dl class="meta-list">
+          <dt>Email</dt><dd>{{ u.email }} <span class="tag {{ 'replied' if u.email_verified else '' }}">{{ 'Confirmed' if u.email_verified else 'Not confirmed' }}</span></dd>
+          <dt>Member since</dt><dd>{{ u.created_at.strftime('%d %b %Y') }}</dd>
+        </dl>
+      </div>
+      <div class="card-foot"><a class="btn" href="{{ url_for('account_export') }}">{{ icon('download') }}Download all my data</a></div>
     </div>
-    <form method="post" class="card">
+    <form method="post" class="card flush">
       {{ csrf() }}<input type="hidden" name="action" value="password">
-      <h2 class="section-title">Change password</h2>
-      <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
-      <div class="grid-2 actions">
-        <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required minlength="10"></label>
-        <label class="field"><span>Repeat new password</span><input type="password" name="password2" autocomplete="new-password" required minlength="10"></label>
-      </div>
-      <div class="actions"><button class="btn primary" type="submit">Change password</button></div>
-    </form>
-    <form method="post" class="card">
-      {{ csrf() }}<input type="hidden" name="action" value="logout_all">
-      <h2 class="section-title">Log out other devices</h2>
-      <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
-      <div class="actions"><button class="btn" type="submit">Log out everywhere else</button></div>
-    </form>
-    <form method="post" class="card">
-      {{ csrf() }}<input type="hidden" name="action" value="delete">
-      <h2 class="section-title">Delete account</h2>
-      <p class="muted">Deletes your account, leads, settings and saved passwords permanently. Emails already sent cannot be recalled.</p>
-      <div class="grid-2 actions">
+      {{ head('Change password', 'Other devices are logged out after the change.') }}
+      <div class="card-body">
         <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
-        <label class="field"><span>Type DELETE</span><input type="text" name="confirm_text" required autocomplete="off"></label>
+        <div class="grid-fields actions">
+          <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required minlength="10"></label>
+          <label class="field"><span>Repeat new password</span><input type="password" name="password2" autocomplete="new-password" required minlength="10"></label>
+        </div>
       </div>
-      <div class="actions"><button class="btn danger" type="submit" data-confirm="Delete your account and all data permanently?">Delete my account</button></div>
+      <div class="card-foot"><button class="btn primary" type="submit">Change password</button></div>
+    </form>
+    <form method="post" class="card flush">
+      {{ csrf() }}<input type="hidden" name="action" value="logout_all">
+      {{ head('Log out other devices') }}
+      <div class="card-body"><label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label></div>
+      <div class="card-foot"><button class="btn" type="submit">{{ icon('logout') }}Log out everywhere else</button></div>
+    </form>
+    <form method="post" class="card flush">
+      {{ csrf() }}<input type="hidden" name="action" value="delete">
+      {{ head('Delete account', 'Permanently deletes your account, leads, settings and saved passwords. Emails already sent cannot be recalled.') }}
+      <div class="card-body">
+        <div class="grid-fields">
+          <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+          <label class="field"><span>Type DELETE</span><input type="text" name="confirm_text" required autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="card-foot"><button class="btn danger" type="submit" data-confirm="Delete your account and all data permanently?">{{ icon('trash') }}Delete my account</button></div>
     </form>
   {% endif %}
   </div>

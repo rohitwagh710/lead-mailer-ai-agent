@@ -2,16 +2,16 @@
 {% block title %}Confirm your email{% endblock %}
 {% block content %}
 <div class="card stack">
-  <h1>Confirm your email address</h1>
-  <p>We sent a link to <b>{{ current_user.email }}</b>. Open it to confirm your account. Check your spam folder if you don't see it within a few minutes.</p>
+  <div class="empty-inline row">{{ icon('mail', 20) }}<h1>Confirm your email address</h1></div>
+  <p>We sent a link to <b>{{ current_user.email }}</b>. Open it to confirm your account. If it hasn't arrived in a few minutes, check your spam folder.</p>
   {% if dev_link %}
-    <div class="notice stack-sm"><p><b>Development mode.</b> No mail server is set up, so here is the link:</p><p><a href="{{ dev_link }}">Confirm email</a></p></div>
+    <div class="notice">{{ icon('info') }}<div><b>Development mode.</b> No mail server is set up, so here is the link: <a href="{{ dev_link }}">Confirm email</a></div></div>
   {% elif not mail_ok %}
-    <div class="notice">The platform's mail server is not configured yet. Ask the administrator.</div>
+    <div class="notice">{{ icon('info') }}<div>The platform's mail server is not configured yet. Ask the administrator.</div></div>
   {% endif %}
   <div class="row">
-    <form method="post" action="{{ url_for('verify_resend') }}">{{ csrf() }}<button class="btn" type="submit">Send the link again</button></form>
-    <a class="btn link" href="{{ url_for('dashboard') }}">Continue to overview</a>
+    <form method="post" action="{{ url_for('verify_resend') }}">{{ csrf() }}<button class="btn" type="submit">{{ icon('refresh') }}Send the link again</button></form>
+    <a class="btn ghost" href="{{ url_for('dashboard') }}">Continue to overview</a>
   </div>
 </div>
 {% endblock %}
