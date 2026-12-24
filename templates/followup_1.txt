@@ -1,0 +1,9 @@
+{greeting}
+
+Just following up on my note last week. If there are any repetitive admin, reporting or client communication tasks taking up your team's time at {business_name}, I'd be happy to share a few quick ideas on how AI could help - no obligation.
+
+Would a 15-minute call suit you sometime next week?
+
+Best regards,
+{sender_name}
+{sender_title}, {company_name}

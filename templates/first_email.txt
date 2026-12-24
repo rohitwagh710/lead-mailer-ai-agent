@@ -1,0 +1,15 @@
+Subject: AI automation for {business_name}
+
+{greeting}
+
+I came across {business_name} and wanted to introduce myself. I'm the {sender_title} of {company_name}, a UK-based AI solutions company helping businesses improve efficiency through AI automation and Generative AI solutions.
+
+{domain_line}
+
+We're a small, hands-on team that works closely with businesses to understand their challenges and build tailored AI solutions that deliver real value. I'd be keen to explore potential opportunities to work together and see how we could support {business_name}.
+
+Would you be open to a short call in the next week or two?
+
+Best regards,
+{sender_name}
+{sender_title}, {company_name}

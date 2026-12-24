@@ -1,0 +1,7 @@
+**/__pycache__
+**/data
+**/.env
+**/env.txt
+**/leads.db
+**/*.zip
+**/*.pdf

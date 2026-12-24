@@ -1,0 +1,7 @@
+{greeting}
+
+I don't want to fill your inbox, so this will be my last note. If AI automation ever becomes a priority for {business_name}, just reply to this email and I'll be glad to help.
+
+All the best,
+{sender_name}
+{sender_title}, {company_name}

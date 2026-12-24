@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Activity</h1><p>Searches, sending and follow-ups. Each runs in the background.</p></div></div>
+{% if jobs %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Task</th><th>Status</th><th>Result</th><th>Started</th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+      <tr>
+        <td><a href="{{ url_for('job_detail', job_id=j.id) }}">{{ {'find':'Search','send':'Send','followup':'Follow-up','sync':'Sheet update'}[j.kind] }}</a></td>
+        <td><span class="tag {{ j.status }}">{{ j.status|capitalize }}</span></td>
+        <td class="muted">{{ j.summary or '' }}</td>
+        <td class="nowrap muted">{{ j.created_at.strftime('%d %b %H:%M') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<div class="card"><p class="muted">Nothing yet.</p></div>{% endif %}
+{% endblock %}

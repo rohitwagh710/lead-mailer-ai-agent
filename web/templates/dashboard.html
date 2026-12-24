@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Overview</h1><p>{{ current_user.company_name or 'Welcome' }}{% if current_user.sender_name %} &middot; {{ current_user.sender_name }}{% endif %}</p></div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('find') }}">Find businesses</a>
+    <a class="btn primary" href="{{ url_for('send') }}">Send emails</a>
+  </div>
+</div>
+
+<div class="stack-lg">
+  {% if steps_done < steps|length %}
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Getting started</h2><p class="muted">{{ steps_done }} of {{ steps|length }} done</p></div>
+    </div>
+    <div class="progress"><div class="w-{{ steps_done }}"></div></div>
+    <ul class="steps">
+      {% for label, done, link in steps %}
+        <li class="{{ 'done' if done }}"><span class="dot"></span><a href="{{ link }}">{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <div class="grid-4">
+    <div class="card stat"><div class="label">Ready to send</div><div class="value">{{ counts.get('new', 0) }}</div></div>
+    <div class="card stat"><div class="label">Emailed</div><div class="value">{{ counts.get('sent', 0) + counts.get('done', 0) + counts.get('replied', 0) }}</div></div>
+    <div class="card stat"><div class="label">Replied</div><div class="value">{{ counts.get('replied', 0) }}</div></div>
+    <div class="card stat"><div class="label">Sent today</div><div class="value">{{ sent_today }} / {{ cap }}</div></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card stack">
+      <h2>Next actions</h2>
+      <div class="stack-sm">
+        <div class="row between"><span>{{ counts.get('new', 0) }} businesses ready for a first email</span>
+          <a class="btn" href="{{ url_for('send') }}">Review and send</a></div>
+        <div class="row between"><span>{{ due }} due for a follow-up</span>
+          <form method="post" action="{{ url_for('followup') }}">{{ csrf() }}<button class="btn" type="submit" {{ 'disabled' if not current_user.gmail_verified_at }}>Check replies and follow up</button></form></div>
+        {% if current_user.sheet_url %}
+        <div class="row between"><span>Google Sheet connected</span>
+          <form method="post" action="{{ url_for('sync') }}">{{ csrf() }}<button class="btn" type="submit">Update sheet now</button></form></div>
+        {% endif %}
+      </div>
+      {% if current_user.auto_run %}<p class="muted">Daily run is on: every day at {{ '%02d' % current_user.auto_hour }}:00 UTC, replies are checked, follow-ups go out, then new emails up to your limit.</p>{% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Recent activity</h2><a href="{{ url_for('activity') }}">See all</a></div>
+      {% if jobs %}
+      <ul class="steps">
+        {% for j in jobs %}
+        <li><span class="tag {{ j.status }}">{{ j.status|capitalize }}</span>
+          <a href="{{ url_for('job_detail', job_id=j.id) }}">{{ {'find':'Search','send':'Send','followup':'Follow-up','sync':'Sheet update'}[j.kind] }}</a>
+          <span class="muted">{{ j.summary or '' }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">Nothing yet. Start by finding businesses.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="grid-4">
+    {% for key in ['no_email', 'bounced', 'unsubscribed', 'skipped'] %}
+    <a class="card stat" href="{{ url_for('leads', status=key) }}"><div class="label">{{ STATUS_LABELS[key] }}</div><div class="value">{{ counts.get(key, 0) }}</div></a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

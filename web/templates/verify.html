@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}
+{% block title %}Confirm your email{% endblock %}
+{% block content %}
+<div class="card stack">
+  <h1>Confirm your email address</h1>
+  <p>We sent a link to <b>{{ current_user.email }}</b>. Open it to confirm your account. Check your spam folder if you don't see it within a few minutes.</p>
+  {% if dev_link %}
+    <div class="notice stack-sm"><p><b>Development mode.</b> No mail server is set up, so here is the link:</p><p><a href="{{ dev_link }}">Confirm email</a></p></div>
+  {% elif not mail_ok %}
+    <div class="notice">The platform's mail server is not configured yet. Ask the administrator.</div>
+  {% endif %}
+  <div class="row">
+    <form method="post" action="{{ url_for('verify_resend') }}">{{ csrf() }}<button class="btn" type="submit">Send the link again</button></form>
+    <a class="btn link" href="{{ url_for('dashboard') }}">Continue to overview</a>
+  </div>
+</div>
+{% endblock %}

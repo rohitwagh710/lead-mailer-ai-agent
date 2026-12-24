@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Leads{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Leads</h1><p>{{ total }} {{ 'business' if total == 1 else 'businesses' }}{% if status %} &middot; {{ STATUS_LABELS[status] }}{% endif %}</p></div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('leads_import') }}">Import CSV</a>
+    <a class="btn" href="{{ url_for('leads_export') }}">Export CSV</a>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Filter">
+  <a href="{{ url_for('leads', q=q) }}" class="{{ 'active' if not status }}">All<span class="count">{{ counts.values()|sum }}</span></a>
+  {% for key in ['new', 'sent', 'replied', 'no_email', 'done', 'bounced', 'unsubscribed', 'skipped'] %}
+    {% if counts.get(key) %}<a href="{{ url_for('leads', status=key, q=q) }}" class="{{ 'active' if status == key }}">{{ STATUS_LABELS[key] }}<span class="count">{{ counts[key] }}</span></a>{% endif %}
+  {% endfor %}
+</nav>
+
+<form method="get" class="row" role="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, email, city or type" class="medium">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<form method="post" action="{{ url_for('leads_bulk') }}" class="stack">
+  {{ csrf() }}
+  {% if rows %}
+  <div class="row">
+    <span class="muted">With selected:</span>
+    <button class="btn" name="action" value="send" type="submit">Send</button>
+    <button class="btn" name="action" value="skip" type="submit">Skip</button>
+    <button class="btn" name="action" value="restore" type="submit">Restore</button>
+    <button class="btn danger" name="action" value="delete" type="submit" data-confirm="Delete the selected businesses? This cannot be undone.">Delete</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="check-col"><input type="checkbox" data-select-all aria-label="Select all"></th>
+        <th>Business</th><th>Email</th><th>Type</th><th>City</th><th>Status</th><th>Last contact</th></tr></thead>
+      <tbody>
+      {% for l in rows %}
+        <tr>
+          <td class="check-col"><input type="checkbox" name="ids" value="{{ l.id }}" aria-label="Select {{ l.name }}"></td>
+          <td><a href="{{ url_for('lead_detail', lead_id=l.id) }}">{{ l.name }}</a>{% if l.contact_name %}<div class="muted">{{ l.contact_name }}</div>{% endif %}</td>
+          <td>{{ l.email or '' }}</td>
+          <td>{{ l.keyword }}</td>
+          <td>{{ l.city }}</td>
+          <td><span class="tag {{ l.status }}">{{ STATUS_LABELS.get(l.status, l.status) }}</span>{% if l.followups %} <span class="muted">+{{ l.followups }}</span>{% endif %}</td>
+          <td class="nowrap muted">{{ l.last_contact_at.strftime('%d %b %Y') if l.last_contact_at else '' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card stack-sm"><p>No businesses here yet.</p><p><a href="{{ url_for('find') }}">Find businesses</a> or <a href="{{ url_for('leads_import') }}">import a list</a>.</p></div>
+  {% endif %}
+</form>
+
+{% if pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}<a class="btn" href="{{ url_for('leads', status=status, q=q, page=page-1) }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn" href="{{ url_for('leads', status=status, q=q, page=page+1) }}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

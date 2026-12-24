@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set names = {'find':'Search','send':'Send','followup':'Follow-up','sync':'Sheet update'} %}
+{% block title %}{{ names[job.kind] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ names[job.kind] }}{% if job.kind == 'find' %}: {{ params.keyword }} in {{ params.location }}{% endif %}</h1>
+    <p>Started {{ job.created_at.strftime('%d %b %Y %H:%M') }} UTC &middot; <span id="job-status" class="tag {{ job.status }}">{{ job.status|capitalize }}</span></p>
+  </div>
+  <div class="row">
+    {% if job.status in ('queued', 'running') %}
+    <form method="post" action="{{ url_for('job_cancel', job_id=job.id) }}" data-while-running>{{ csrf() }}<button class="btn" type="submit">Stop</button></form>
+    {% endif %}
+    {% if job.kind == 'find' %}<a class="btn" href="{{ url_for('leads') }}">Open leads</a>{% endif %}
+    {% if job.kind in ('send', 'followup') %}<a class="btn" href="{{ url_for('leads', status='sent') }}">See emailed</a>{% endif %}
+  </div>
+</div>
+<div class="stack">
+  <div id="job-summary" class="notice {{ 'hidden' if not job.summary }}">{{ job.summary }}</div>
+  <p class="muted" data-while-running {{ 'hidden' if job.status not in ('queued','running') }}>This page updates by itself. You can leave it; the task keeps running.</p>
+  <pre class="log" id="job-log" data-job-url="{{ url_for('job_json', job_id=job.id) }}">{{ job.log or 'Waiting to start...' }}</pre>
+</div>
+{% endblock %}

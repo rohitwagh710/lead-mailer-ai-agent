@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<div class="medium card prose">
+  <h1>Privacy policy</h1>
+  <p class="muted">The operator of this service should complete and review this policy for their country before launch.</p>
+  <h2>What we store</h2>
+  <ul>
+    <li><b>Your account:</b> email address, a secure hash of your password (never the password itself), and your profile and settings.</li>
+    <li><b>Your connections:</b> your Gmail address and App Password, and your Google AI key. Passwords and keys are encrypted.</li>
+    <li><b>Your leads:</b> the businesses you find or import, their public contact details, and the emails you send them.</li>
+  </ul>
+  <h2>How we use it</h2>
+  <ul>
+    <li>To run the service for you: search, send your emails, check your inbox for replies to them, and update your Google Sheet if you connect one.</li>
+    <li>Your Gmail inbox is only searched for messages from businesses you emailed and for bounce notices. Message content is not stored.</li>
+    <li>Website text of a business may be sent to Google's AI service with your own key to write the personal line.</li>
+    <li>We do not sell your data or use it for advertising.</li>
+  </ul>
+  <h2>Who can see it</h2>
+  <p>Only you. Data is separated per account. Service providers that host the platform process it on our behalf.</p>
+  <h2>Your choices</h2>
+  <ul>
+    <li>Download all your data or delete your account at any time in Settings &rsaquo; Account.</li>
+    <li>Remove your Gmail App Password here or revoke it in your Google account at any time.</li>
+  </ul>
+  <h2>Cookies</h2>
+  <p>We use only the cookies needed to keep you logged in and protect forms. No tracking or advertising cookies.</p>
+  {% if contact_email %}<p>Contact: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
+</div>
+{% endblock %}

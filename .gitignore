@@ -1,0 +1,17 @@
+# secrets - never commit
+env.txt
+.env
+*.env
+!.env.example
+# local data
+leads.db
+*.db
+data/
+leads_export.csv
+# build / cache
+__pycache__/
+*.pyc
+.venv/
+*.zip
+*.pdf
+.DS_Store

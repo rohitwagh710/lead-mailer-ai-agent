@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block title %}Choose a new password{% endblock %}
+{% block content %}
+<div class="stack-lg">
+  <h1>Choose a new password</h1>
+  <form method="post" class="card" data-once>
+    {{ csrf() }}
+    <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required minlength="10" autofocus>
+      <small>At least 10 characters, with letters and numbers or symbols.</small></label>
+    <label class="field"><span>Repeat new password</span><input type="password" name="password2" autocomplete="new-password" required minlength="10"></label>
+    <div class="actions"><button class="btn primary block" type="submit">Save password</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "auth_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="stack-lg">
+  <h1>Log in</h1>
+  <form method="post" class="card" data-once>
+    {{ csrf() }}
+    <label class="field"><span>Email</span>
+      <input type="email" name="email" value="{{ email }}" autocomplete="email" required autofocus>
+    </label>
+    <label class="field"><span>Password</span>
+      <input type="password" name="password" id="pw" autocomplete="current-password" required>
+      <small><button type="button" class="btn link" data-toggle-password="pw">Show</button> &middot; <a href="{{ url_for('forgot') }}">Forgot password?</a></small>
+    </label>
+    <label class="field check"><input type="checkbox" name="remember" value="1"><span>Keep me logged in on this device</span></label>
+    <div class="actions"><button class="btn primary block" type="submit" data-busy="Logging in...">Log in</button></div>
+  </form>
+  <p class="muted">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+</div>
+{% endblock %}

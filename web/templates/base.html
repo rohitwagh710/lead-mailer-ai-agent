@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if self.title() %} - {% endif %}{{ app_name }}</title>
+  <link rel="preload" href="{{ url_for('static', filename='inter.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('home') }}">{{ app_name }}</a>
+    {% if current_user.is_authenticated %}
+      {% set ep = request.endpoint or '' %}
+      <nav class="nav" aria-label="Main">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Overview</a>
+        <a href="{{ url_for('find') }}" class="{{ 'active' if ep == 'find' }}">Find businesses</a>
+        <a href="{{ url_for('leads') }}" class="{{ 'active' if ep.startswith('lead') }}">Leads</a>
+        <a href="{{ url_for('send') }}" class="{{ 'active' if ep == 'send' }}">Send</a>
+        <a href="{{ url_for('activity') }}" class="{{ 'active' if ep in ('activity', 'job_detail') }}">Activity</a>
+        <a href="{{ url_for('settings', section='profile') }}" class="{{ 'active' if ep == 'settings' }}">Settings</a>
+      </nav>
+      <div class="account">
+        <span class="who">{{ current_user.email }}</span>
+        <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn link" type="submit">Log out</button></form>
+      </div>
+    {% else %}
+      <nav class="nav"></nav>
+      <div class="account">
+        <a href="{{ url_for('help_page') }}">Guide</a>
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a class="btn primary" href="{{ url_for('signup') }}">Create account</a>
+      </div>
+    {% endif %}
+  </div>
+</header>
+{% block body %}
+<main>
+  <div class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% if current_user.is_authenticated and not current_user.email_verified and request.endpoint != 'verify_pending' %}
+      <div class="flash info">Confirm your email address to start sending. <a href="{{ url_for('verify_pending') }}">How</a></div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
+<footer class="footer">
+  <div class="wrap row between">
+    <div><a href="{{ url_for('help_page') }}">Guide</a><a href="{{ url_for('terms') }}">Terms</a><a href="{{ url_for('privacy') }}">Privacy</a></div>
+    <div>{{ app_name }}</div>
+  </div>
+</footer>
+</body>
+</html>

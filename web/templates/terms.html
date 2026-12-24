@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Terms{% endblock %}
+{% block content %}
+<div class="medium card prose">
+  <h1>Terms of use</h1>
+  <p class="muted">Plain-language terms. The operator of this service should have them reviewed for their country before launch.</p>
+  <h2>The service</h2>
+  <p>{{ app_name }} helps you find publicly listed businesses, prepare personalised emails and send them from your own email account. You are the sender of every email.</p>
+  <h2>Your responsibilities</h2>
+  <ul>
+    <li>Only contact businesses, not private individuals, and only about products or services relevant to them.</li>
+    <li>Follow the email marketing and data protection laws that apply to you and your recipients, such as UK PECR and UK GDPR, EU GDPR, or the US CAN-SPAM Act.</li>
+    <li>Tell the truth about who you are. Do not use misleading subjects or content.</li>
+    <li>Honour every opt-out request. The service adds an opt-out line to each email and blocks opted-out addresses; do not remove or work around this.</li>
+    <li>Follow the terms of your email provider, including Google's sending limits and policies.</li>
+    <li>Keep your login details safe. You are responsible for activity on your account.</li>
+  </ul>
+  <h2>Not allowed</h2>
+  <ul>
+    <li>Spam, phishing, malware, scams, or illegal, hateful or adult content.</li>
+    <li>Buying or importing lists of people who have not agreed to be contacted.</li>
+    <li>Trying to get around daily limits, security measures or other users' data.</li>
+  </ul>
+  <p>We may suspend accounts that break these rules or harm the service or its users.</p>
+  <h2>No guarantee</h2>
+  <p>The service is provided as it is, without warranty. Business data comes from OpenStreetMap and public websites and may be incomplete or out of date. We are not liable for indirect losses or for how you use the service.</p>
+  <h2>Ending</h2>
+  <p>You can delete your account at any time in Settings. We may change these terms and will show the new version here.</p>
+  {% if contact_email %}<p>Questions: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
+</div>
+{% endblock %}

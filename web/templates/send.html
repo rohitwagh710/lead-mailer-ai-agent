@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Send{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Send emails</h1><p>{{ ready }} ready{% if ids %} (your selection){% endif %} &middot; {{ sent_today }} of {{ cap }} sent today &middot; {{ left }} left today</p></div></div>
+
+{% if blockers %}
+<div class="card stack-sm">
+  <h2>Before you can send</h2>
+  {% for text, link in blockers %}<p><a href="{{ link }}">{{ text }}</a></p>{% endfor %}
+</div>
+{% endif %}
+
+{% if not ready %}
+  <div class="card stack-sm"><p>No businesses are ready for a first email.</p><p><a href="{{ url_for('find') }}">Find businesses</a> or <a href="{{ url_for('leads') }}">check your leads</a>.</p></div>
+{% else %}
+<div class="grid-2">
+  <div class="stack">
+    <div class="row between"><h2>Preview of the first email</h2><a href="{{ url_for('lead_detail', lead_id=preview[0].id) }}">Edit</a></div>
+    <div class="mail">
+      <div class="meta"><div>To: <b>{{ preview[0].email }}</b></div><div>Subject: <b>{{ preview[1] }}</b></div></div>
+      <pre>{{ preview[2] }}</pre>
+    </div>
+    {% if not preview[0].personal_line %}
+      <p class="muted">The line about their business is written just before sending.
+        <a href="{{ url_for('send', ids=ids, preview=1) }}">Write it now to preview</a> (takes a few seconds).</p>
+    {% endif %}
+  </div>
+  <form method="post" class="card" data-once>
+    {{ csrf() }}
+    <input type="hidden" name="ids" value="{{ ids }}">
+    <h2 class="section-title">Send</h2>
+    <label class="field"><span>How many to send now</span>
+      <input type="number" name="limit" value="{{ default_n or 1 }}" min="1" max="{{ [left, 1]|max }}" {{ 'disabled' if left == 0 }}>
+      <small>Your daily limit is {{ cap }}. Change it in <a href="{{ url_for('settings', section='sending') }}">Sending rules</a>.</small></label>
+    <p class="muted hint">Emails are sent one by one with a gap of {{ current_user.min_delay }} to {{ current_user.max_delay }} seconds, from {{ current_user.gmail_address or 'your Gmail' }}. Each one is personal to the business and ends with an opt-out line.</p>
+    <label class="field check"><input type="checkbox" name="confirm" value="1" required><span>I checked the preview and these businesses may be contacted.</span></label>
+    <div class="actions">
+      <button class="btn primary" type="submit" {{ 'disabled' if blockers or left == 0 }} data-busy="Starting...">Start sending</button>
+    </div>
+    {% if left == 0 %}<p class="muted hint">Today's limit is reached. Sending is available again tomorrow (UTC).</p>{% endif %}
+  </form>
+</div>
+{% endif %}
+{% endblock %}
