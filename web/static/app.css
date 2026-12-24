@@ -70,7 +70,7 @@ svg { flex: none; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; color: var(--text-strong);
   font-weight: 650; }
 .brand:hover { text-decoration: none; }
-.brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; flex: none;
   display: grid; place-items: center; }
 .side-nav { display: flex; flex-direction: column; gap: 2px; }
 .side-label { color: var(--faint); padding: 14px 10px 6px; }

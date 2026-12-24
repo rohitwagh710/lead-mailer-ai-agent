@@ -231,6 +231,10 @@ def register_routes(app):
         return render_template("message.html", title="Request not accepted",
                                text="The form expired or was incomplete. Go back, reload the page and try again."), 400
 
+    @app.get("/favicon.ico")
+    def favicon():
+        return app.send_static_file("favicon-32.png")
+
     @app.get("/healthz")
     def healthz():
         return {"ok": True}
