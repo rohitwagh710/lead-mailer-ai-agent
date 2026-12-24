@@ -11,7 +11,7 @@
 
 <nav class="tabs" aria-label="Filter">
   <a href="{{ url_for('leads', q=q) }}" class="{{ 'active' if not status }}">All<span class="count">{{ counts.values()|sum }}</span></a>
-  {% for key in ['new', 'sent', 'replied', 'no_email', 'done', 'bounced', 'unsubscribed', 'skipped'] %}
+  {% for key in ['new', 'sent', 'replied', 'no_email', 'done', 'bounced', 'unsubscribed', 'skipped', 'in_sheet'] %}
     {% if counts.get(key) %}<a href="{{ url_for('leads', status=key, q=q) }}" class="{{ 'active' if status == key }}">{{ STATUS_LABELS[key] }}<span class="count">{{ counts[key] }}</span></a>{% endif %}
   {% endfor %}
 </nav>

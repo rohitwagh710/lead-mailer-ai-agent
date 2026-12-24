@@ -474,7 +474,7 @@ def register_routes(app):
             flash(f"{len(items)} marked as skipped. They will not be emailed.", "info")
         elif action == "restore":
             for l in items:
-                if l.status == "skipped":
+                if l.status in ("skipped", "in_sheet"):
                     l.status = "new" if l.email else "no_email"
             flash("Moved back to the list.", "info")
         elif action == "delete":
@@ -536,7 +536,7 @@ def register_routes(app):
         lead = own_lead(lead_id)
         if action == "skip" and lead.status in ("new", "no_email"):
             lead.status = "skipped"
-        elif action == "restore" and lead.status == "skipped":
+        elif action == "restore" and lead.status in ("skipped", "in_sheet"):
             lead.status = "new" if lead.email else "no_email"
         elif action == "replied" and lead.status == "sent":
             lead.status = "replied"

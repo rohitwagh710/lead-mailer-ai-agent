@@ -35,7 +35,7 @@
         <button class="btn" type="submit" data-busy="Writing...">{{ 'Rewrite' if lead.personal_line else 'Write' }} personal line{{ ' with AI' if has_ai }}</button></form>
       {% if lead.status in ('new', 'no_email') %}
         <form method="post" action="{{ url_for('lead_action', lead_id=lead.id, action='skip') }}">{{ csrf() }}<button class="btn" type="submit">Skip</button></form>
-      {% elif lead.status == 'skipped' %}
+      {% elif lead.status in ('skipped', 'in_sheet') %}
         <form method="post" action="{{ url_for('lead_action', lead_id=lead.id, action='restore') }}">{{ csrf() }}<button class="btn" type="submit">Restore</button></form>
       {% elif lead.status == 'sent' %}
         <form method="post" action="{{ url_for('lead_action', lead_id=lead.id, action='replied') }}">{{ csrf() }}<button class="btn" type="submit">Mark as replied</button></form>

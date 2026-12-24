@@ -257,6 +257,56 @@ class Mailer:
             pass
 
 
+def _key_email(addr):
+    addr = (addr or "").strip().lower()
+    return "e:" + addr if "@" in addr else None
+
+
+def _key_site(url):
+    url = re.sub(r"^https?://", "", (url or "").strip().lower()).removeprefix("www.").split("/")[0]
+    return "w:" + url if "." in url else None
+
+
+SHEET_NOT_CONTACTED = ("", "ready for outreach", "email not found", "skipped")
+
+
+def sheet_contacted_keys(user, ctx):
+    """Emails and websites the user's Google Sheet shows as already contacted (by the app or by hand)."""
+    if not user.sheet_url or not user.sheet_token:
+        return set()
+    try:
+        r = requests.get(user.sheet_url, params={"token": user.sheet_token}, timeout=60)
+        data = r.json()
+        if not data.get("ok"):
+            raise RuntimeError(data.get("error") or "no data")
+    except Exception as ex:
+        ctx.log(f"Could not read your Google Sheet ({ex}). Continuing without the sheet check.")
+        return set()
+    keys = set()
+    for row in data.get("rows", []):
+        if (row.get("status") or "").strip().lower() in SHEET_NOT_CONTACTED:
+            continue
+        keys.update(k for k in (_key_email(row.get("email")), _key_site(row.get("website"))) if k)
+    return keys
+
+
+def skip_already_in_sheet(user, ctx, lead_ids=None):
+    keys = sheet_contacted_keys(user, ctx)
+    if not keys:
+        return 0
+    q = Lead.query.filter_by(user_id=user.id, status="new")
+    if lead_ids:
+        q = q.filter(Lead.id.in_(lead_ids))
+    skipped = 0
+    for lead in q:
+        if _key_email(lead.email) in keys or (lead.website and _key_site(lead.website) in keys):
+            lead.status = "in_sheet"
+            skipped += 1
+            ctx.log(f"  skipped  {lead.name}: already contacted according to your Google Sheet")
+    db.session.commit()
+    return skipped
+
+
 def budget_left(user, cap):
     return max(0, min(user.daily_limit, cap) - sent_today(user))
 
@@ -266,6 +316,9 @@ def job_send(user, ctx, params, cap):
     if left <= 0:
         return f"Daily limit of {min(user.daily_limit, cap)} emails already reached. Nothing sent."
     want = int(params.get("limit") or left)
+    in_sheet = skip_already_in_sheet(user, ctx, params.get("lead_ids"))
+    if in_sheet:
+        ctx.log(f"{in_sheet} skipped because your Google Sheet shows them as already contacted.")
     q = Lead.query.filter_by(user_id=user.id, status="new").filter(Lead.email.isnot(None))
     if params.get("lead_ids"):
         q = q.filter(Lead.id.in_(params["lead_ids"]))
@@ -419,7 +472,9 @@ def lead_row(lead):
 def job_sync(user, ctx, params):
     if not user.sheet_url or not user.sheet_token:
         return "Google Sheet is not connected."
-    rows = [lead_row(l) for l in Lead.query.filter_by(user_id=user.id).filter(Lead.email.isnot(None))]
+    # leads skipped because of the sheet are left out, so the sheet keeps its own status for them
+    rows = [lead_row(l) for l in Lead.query.filter_by(user_id=user.id).filter(Lead.email.isnot(None),
+                                                                            Lead.status != "in_sheet")]
     r = requests.post(user.sheet_url, json={"token": user.sheet_token, "rows": rows}, timeout=120)
     try:
         data = r.json()

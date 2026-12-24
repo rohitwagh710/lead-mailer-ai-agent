@@ -28,6 +28,7 @@ Search and website scraping are reused from `../agent.py`, so keep the `web` fol
 - Changing your password or pressing "log out everywhere" ends all other sessions.
 - Users can export or delete all their data.
 - Sending safety: daily limit (platform maximum `MAX_DAILY_LIMIT`), random gaps between emails, a preview with a confirmation box, an opt-out line in every email, and a do-not-contact list that blocks replies with "unsubscribe" and bounced addresses.
+- If a Google Sheet is connected, every send first reads it and skips companies the sheet shows as already contacted (status "Already in sheet"), including ones entered by hand.
 
 ## Run on your own computer (Mac)
 

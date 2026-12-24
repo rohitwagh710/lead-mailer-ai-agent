@@ -280,5 +280,72 @@ class Flow(unittest.TestCase):
             self.assertEqual(Suppression.query.count(), 0)
 
 
+class SheetCheck(unittest.TestCase):
+    """Before sending, companies the user's Google Sheet shows as already contacted are skipped."""
+
+    def setUp(self):
+        FakeSMTP.sent = []
+        with APP.app_context():
+            from datetime import datetime
+            u = User(email="sheet@x.example", password_hash="x", email_verified=True, sender_name="Raj",
+                     company_name="Vishverse AI", gmail_address="raj@gmail.com",
+                     gmail_app_password_enc=__import__("security").encrypt("abcdefghijklmnop"), gmail_verified_at=datetime.now(),
+                     sheet_url="https://script.google.com/macros/s/AKfyX/exec", sheet_token="lm-test")
+            db.session.add(u)
+            db.session.commit()
+            self.uid = u.id
+            for name, mail, site in [("Done By Hand", "info@byhand.example", ""),
+                                     ("Same Website", "hello@samesite.example", "https://www.samesite.example/home"),
+                                     ("Ready In Sheet", "hi@ready.example", ""),
+                                     ("Brand New", "new@brandnew.example", "")]:
+                db.session.add(Lead(user_id=u.id, name=name, email=mail, website=site, status="new"))
+            db.session.commit()
+
+    def tearDown(self):
+        with APP.app_context():
+            Lead.query.filter_by(user_id=self.uid).delete()
+            SendEvent.query.filter_by(user_id=self.uid).delete()
+            db.session.delete(db.session.get(User, self.uid))
+            db.session.commit()
+
+    def send(self, sheet_reply):
+        from models import Job
+        with APP.app_context():
+            worker.queue_job(self.uid, "send", {"limit": 10})
+        posted = mock.Mock()
+        posted.json.return_value = {"ok": True, "added": 0, "updated": 0}
+        with mock.patch("engine.smtplib.SMTP_SSL", FakeSMTP), mock.patch("engine.time.sleep"), \
+                mock.patch("engine.random.randint", return_value=0), \
+                mock.patch("engine.requests.get", side_effect=sheet_reply) as get, \
+                mock.patch("engine.requests.post", return_value=posted) as post:
+            while worker.run_once(APP):
+                pass
+        with APP.app_context():
+            statuses = {l.name: l.status for l in Lead.query.filter_by(user_id=self.uid)}
+            log = Job.query.filter_by(user_id=self.uid).order_by(Job.id.desc()).first().log
+        return statuses, get, post, log
+
+    def test_skips_contacted_companies(self):
+        reply = mock.Mock()
+        reply.json.return_value = {"ok": True, "rows": [
+            {"email": "INFO@byhand.example", "website": "", "status": "Email Sent"},
+            {"email": "", "website": "samesite.example", "status": "Meeting Booked"},
+            {"email": "hi@ready.example", "website": "", "status": "Ready for Outreach"}]}
+        statuses, get, post, log = self.send(lambda *a, **k: reply)
+        self.assertEqual(statuses, {"Done By Hand": "in_sheet", "Same Website": "in_sheet",
+                                    "Ready In Sheet": "sent", "Brand New": "sent"})
+        self.assertEqual(get.call_args.kwargs["params"], {"token": "lm-test"})
+        self.assertEqual(sorted(t[1][0] for t in FakeSMTP.sent), ["hi@ready.example", "new@brandnew.example"])
+        self.assertIn("already contacted according to your Google Sheet", log)
+        synced = {r["Company Name"] for r in post.call_args.kwargs["json"]["rows"]}
+        self.assertEqual(synced, {"Ready In Sheet", "Brand New"})  # sheet keeps its own status for the others
+
+    def test_sheet_unreachable_still_sends(self):
+        import requests
+        statuses, _, _, log = self.send(requests.ConnectionError("down"))
+        self.assertEqual(set(statuses.values()), {"sent"})
+        self.assertIn("Continuing without the sheet check", log)
+
+
 if __name__ == "__main__":
     unittest.main()

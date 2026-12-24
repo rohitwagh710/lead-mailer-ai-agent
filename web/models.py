@@ -151,6 +151,7 @@ class Job(db.Model):
 STATUS_LABELS = {
     "new": "Ready to send", "no_email": "No email found", "sent": "Emailed", "replied": "Replied",
     "bounced": "Bounced", "unsubscribed": "Unsubscribed", "done": "No response", "skipped": "Skipped",
+    "in_sheet": "Already in sheet",
 }
 
 
