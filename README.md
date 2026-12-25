@@ -5,11 +5,11 @@ An AI agent that runs a whole cold-outreach workflow: it **finds local businesse
 It comes in two forms:
 
 1. **Command-line agent** (`agent.py`): a single Python file, used for real outreach.
-2. **Multi-user web app** (`web/`): sign-up, login, settings, background jobs and a clean UI, so anyone can use the same agent in the browser.
+2. **Multi-user web app** (`web/`): a public website, sign-up, login, settings, background jobs and a clean UI, so anyone can use the same agent in the browser.
 
 Total running cost: **₹0 / $0**. It uses OpenStreetMap, the free Gemini API tier, Gmail and Google Apps Script.
 
-![Overview](docs/screenshots/dashboard.png)
+![Website](docs/screenshots/home.png)
 
 ---
 
@@ -38,6 +38,10 @@ Example of a personal line the AI wrote from a real company's website:
 
 > *Given Managed Water's work in Legionella risk assessments, water hygiene monitoring and water treatment services, I believe there could be opportunities to add value through AI automation of compliance reporting, risk assessment documentation, routine client communications and inspection scheduling.*
 
+## Where the AI is used
+
+The LLM (Google Gemini) does one job: it reads the text of each business's own website and writes the one sentence that makes the email personal. Everything else (searching, finding emails, sending, reading the inbox, follow-ups, the sheet) is ordinary, deterministic Python. That split is deliberate: the steps that must be reliable and safe are code, and the AI is used only where language is needed. In other words, this is an **LLM-powered workflow agent**, not an autonomous agent that plans its own steps.
+
 ## Engineering decisions
 
 | Problem | What I did |
@@ -54,10 +58,11 @@ Example of a personal line the AI wrote from a real company's website:
 
 | | |
 |---|---|
+| ![Overview](docs/screenshots/dashboard.png) | ![Live task log](docs/screenshots/job.png) |
 | ![Leads](docs/screenshots/leads.png) | ![Lead detail](docs/screenshots/lead.png) |
 | ![Send](docs/screenshots/send.png) | ![Gmail settings](docs/screenshots/settings_gmail.png) |
 
-**Features:** sign-up with email confirmation, login, password reset, a 7-step onboarding checklist, background search and send jobs with a live log, a leads table with filters, bulk actions and CSV import/export, a per-lead email preview with an editable AI line, settings (profile, Gmail, AI, templates, sending rules, Google Sheet, do-not-contact), and account data export and deletion.
+**Features:** a public website with a product tour and a live example email, sign-up with email confirmation, login, password reset, a 7-step onboarding checklist, background search and send jobs with a live log, a leads table with filters, bulk actions and CSV import/export, a per-lead email preview with an editable AI line, settings (profile, Gmail, AI, templates, sending rules, Google Sheet, do-not-contact), and account data export and deletion.
 
 **Security:**
 - scrypt password hashing and strong-password rules; account lockout after 5 failures; per-IP rate limits
@@ -66,13 +71,13 @@ Example of a personal line the AI wrote from a real company's website:
 - users' Gmail App Passwords and API keys **encrypted at rest** (Fernet)
 - every query scoped to the logged-in user, which the tests check
 
-**Design:** one typeface (Inter), one text size, one accent colour, no inline scripts. It works on mobile.
+**Design:** one typeface (Inter, self-hosted), one accent colour, soft greys and line icons. The type scale and spacing follow Google's Material 3 and Microsoft's Fluent 2 (16/24 body text, 24/32 to 56/64 headings, a 4px spacing grid). No inline scripts, so the strict CSP holds. It works on phones, tablets and desktops.
 
-**Tests:** an end-to-end test (`web/tests/test_app.py`) covers sign-up → confirm → setup → find → send → daily limit → follow-up → sheet sync → isolation between users → lockout → reset → account deletion, with Gmail, maps and AI mocked.
+**Tests:** `web/tests/test_app.py` has an end-to-end test that covers sign-up → confirm → setup → find → send → daily limit → follow-up → sheet sync → isolation between users → lockout → reset → account deletion, with Gmail, maps and AI mocked. Further tests cover skipping companies already contacted in the Google Sheet, sending when the sheet is unreachable, and readable error messages.
 
 ## Tech stack
 
-Python 3.12 · requests · SQLite / PostgreSQL · Flask · SQLAlchemy · Flask-Login · Flask-WTF · cryptography · Gunicorn · Docker · Caddy (automatic HTTPS) · Gemini API · OpenStreetMap (Nominatim, Overpass) · Gmail SMTP/IMAP · Google Apps Script · Playwright (screenshots)
+Python 3.12 · requests · SQLite / PostgreSQL · Flask · SQLAlchemy · Flask-Login · Flask-WTF · cryptography · Gunicorn · Docker · Caddy (automatic HTTPS) · Gemini API · OpenStreetMap (Nominatim, Overpass) · Gmail SMTP/IMAP · Google Apps Script · HTML, CSS and plain JavaScript
 
 ## Run it
 
@@ -88,7 +93,8 @@ python agent.py followup          # run daily
 
 **Web app**
 ```bash
-cd web
+git clone https://github.com/rohitwagh710/lead-mailer-ai-agent.git
+cd lead-mailer-ai-agent/web
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 DEV_MODE=1 python app.py          # http://127.0.0.1:5000

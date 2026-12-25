@@ -11,9 +11,9 @@ A public, multi-user version of the lead-mailer agent. People sign up, connect t
 | `engine.py` | The agent's work for each user: search, write personal lines, send, check replies, follow up, Google Sheet |
 | `worker.py` | Runs searches and sending in the background, plus the optional daily run |
 | `security.py` | Encryption of saved passwords and keys, signed email links, account emails |
-| `templates/`, `static/` | Pages, one font (Inter), one stylesheet |
+| `templates/`, `static/` | Public website and app pages, one font (Inter), one stylesheet, plain JavaScript |
 | `sheet_script.gs` | Google Sheet connector, shown to each user with their own key |
-| `tests/test_app.py` | End-to-end test with Gmail, maps and AI mocked |
+| `tests/test_app.py` | Tests with Gmail, maps and AI mocked |
 
 Search and website scraping are reused from `../agent.py`, so keep the `web` folder next to `agent.py`.
 
@@ -33,7 +33,8 @@ Search and website scraping are reused from `../agent.py`, so keep the `web` fol
 ## Run on your own computer (Mac)
 
 ```bash
-cd ~/Downloads/lead-mailer-agent/web
+git clone https://github.com/rohitwagh710/lead-mailer-ai-agent.git
+cd lead-mailer-ai-agent/web
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 DEV_MODE=1 python app.py
