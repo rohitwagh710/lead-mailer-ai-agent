@@ -1,13 +1,29 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="public">
-  <main class="auth">
+<div class="public auth-split">
+  <main class="auth-main">
+    <div class="auth-top">{% include "_brand.html" %}</div>
     <div class="auth-box">
-      {% include "_brand.html" %}
       {% include "_flashes.html" %}
       {% block content %}{% endblock %}
     </div>
+    <div class="auth-links">
+      <a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('help_page') }}">Guide</a>
+      <a href="{{ url_for('terms') }}">Terms</a><a href="{{ url_for('privacy') }}">Privacy</a>
+    </div>
   </main>
-  {% include "_footer.html" %}
+  <aside class="auth-aside" aria-hidden="true">
+    <div class="auth-aside-inner">
+      <p class="kicker">{{ app_name }}</p>
+      <h2 class="h-md">Find businesses, write to each one personally, and follow up, from your own Gmail.</h2>
+      <ul class="ticks">
+        <li>{{ icon('check') }}<span>Businesses and contact emails from any town</span></li>
+        <li>{{ icon('check') }}<span>A sentence about each business, from its own website</span></li>
+        <li>{{ icon('check') }}<span>Replies detected and follow-ups sent for you</span></li>
+      </ul>
+      <figure class="frame auth-shot"><div class="frame-bar"><span></span><span></span><span></span></div>
+        <img src="{{ url_for('static', filename='img/lead.webp') }}" width="1920" height="1200" alt=""></figure>
+    </div>
+  </aside>
 </div>
 {% endblock %}

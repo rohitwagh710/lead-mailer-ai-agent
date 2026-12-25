@@ -1,6 +1,33 @@
-<footer class="footer">
-  <div class="wrap">
-    <div><a href="{{ url_for('help_page') }}">Guide</a><a href="{{ url_for('terms') }}">Terms</a><a href="{{ url_for('privacy') }}">Privacy</a></div>
-    <div>{{ app_name }}</div>
+<footer class="site-footer">
+  <div class="wrap-wide">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        {% include "_brand.html" %}
+        <p>Find local businesses and send each one a personal email from your own Gmail.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <a href="{{ url_for('home') }}#product">Features</a>
+        <a href="{{ url_for('home') }}#try">Try it</a>
+        <a href="{{ url_for('home') }}#how">How it works</a>
+        <a href="{{ url_for('home') }}#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <a href="{{ url_for('help_page') }}">Setup guide</a>
+        <a href="https://github.com/rohitwagh710/lead-mailer-ai-agent" rel="noopener">Source code</a>
+        <a href="https://myaccount.google.com/apppasswords" rel="noopener">Gmail App Passwords</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="{{ url_for('terms') }}">Terms of use</a>
+        <a href="{{ url_for('privacy') }}">Privacy policy</a>
+        <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/" rel="noopener">UK email marketing rules</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 {{ app_name }}</span>
+      <span>Business data &copy; OpenStreetMap contributors</span>
+    </div>
   </div>
 </footer>

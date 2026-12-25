@@ -1,41 +1,157 @@
 {% extends "base.html" %}
+{% block title %}Personal outreach to local businesses{% endblock %}
+{% block main_open %}<main class="landing">{% endblock %}
+{% block main_close %}</main>{% endblock %}
 {% block content %}
+
 <section class="hero">
-  <span class="eyebrow">{{ icon('mail', 14) }}Personal B2B outreach</span>
-  <h1>Find local businesses and email each one a personal message, from your own Gmail.</h1>
-  <p>Pick a place and a type of business. {{ app_name }} finds them on OpenStreetMap, looks up a contact email on their website, writes one sentence about their work, and sends your email. It checks for replies and follows up for you.</p>
-  <div class="actions">
-    <a class="btn primary" href="{{ url_for('signup') }}">Create a free account</a>
-    <a class="btn" href="{{ url_for('help_page') }}">{{ icon('book') }}Read the guide</a>
+  <div class="wrap-wide">
+    <div class="hero-copy reveal">
+      <p class="kicker">Free to use · Sends from your own Gmail</p>
+      <h1 class="display">Personal outreach to local businesses, without the busywork.</h1>
+      <p class="lead">{{ app_name }} finds businesses in any town, looks up their contact email, writes a sentence about each one and sends your email. Then it watches for replies and follows up.</p>
+      <div class="hero-cta">
+        <a class="btn primary pill lg" href="{{ url_for('signup') }}">Get started free</a>
+        <a class="btn pill lg" href="#try">See an example email</a>
+      </div>
+    </div>
+    <figure class="frame hero-shot reveal">
+      <div class="frame-bar"><span></span><span></span><span></span><div class="frame-url">leadmailer.app/dashboard</div></div>
+      <img src="{{ url_for('static', filename='img/dashboard.webp') }}" width="1920" height="1200" alt="The Lead Mailer overview page with setup progress, lead counts and recent activity">
+    </figure>
   </div>
 </section>
 
-<div class="features">
-  <div class="card feature"><div class="fi">{{ icon('search') }}</div><h2>Find</h2><p>Businesses of any type in any town, with their website, phone and a contact email where one is listed.</p></div>
-  <div class="card feature"><div class="fi">{{ icon('pen') }}</div><h2>Personalise</h2><p>One accurate sentence about each business, written from its own website, inside the email you wrote.</p></div>
-  <div class="card feature"><div class="fi">{{ icon('reply') }}</div><h2>Follow up</h2><p>Replies, bounces and unsubscribes are detected. Everyone else gets up to two polite follow-ups in the same thread.</p></div>
-</div>
+<section class="works-with">
+  <div class="wrap-wide">
+    <span>Works with</span>
+    <ul><li>{{ icon('pin') }}OpenStreetMap</li><li>{{ icon('mail') }}Gmail</li><li>{{ icon('pen') }}Google Gemini</li><li>{{ icon('table') }}Google Sheets</li></ul>
+  </div>
+</section>
 
-<div class="grid-2 mb-xl">
-  <section class="card">
-    <h2 class="section-title">How it works</h2>
-    <p class="section-desc">About 15 minutes to set up the first time.</p>
-    <ol class="how">
-      <li><b>Set up once</b><span>Your name, company and email text. Connect Gmail with an App Password.</span></li>
-      <li><b>Find businesses</b><span>For example "restaurant" in "Bristol, UK".</span></li>
-      <li><b>Preview and send</b><span>Check every email first. Sending is spaced out and limited per day.</span></li>
-      <li><b>Follow up</b><span>By hand or automatically every day.</span></li>
+<section class="section" id="product">
+  <div class="wrap-wide">
+    <div class="section-head reveal">
+      <p class="kicker">Product</p>
+      <h2 class="h-xl">From a search to a reply, in one place.</h2>
+      <p class="lead">Five steps you used to do by hand in a browser, a spreadsheet and your inbox.</p>
+    </div>
+    <div class="tour reveal" data-tabs>
+      <div class="tour-tabs" role="tablist" aria-label="Product tour">
+        {% for key, label in [('find','Find'),('leads','Leads'),('lead','Personalise'),('send','Send'),('job','Follow up')] %}
+        <button role="tab" id="tab-{{ key }}" aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}">{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% set tour = [
+        ('find', 'Search any town for any type of business', ['Type a place and a business type, for example "dentist" in "Leeds, UK".', 'Results come from OpenStreetMap, with website, phone and address.', 'Each website is checked for a contact email. privacy@ and press@ inboxes are ignored.']),
+        ('leads', 'Every business, its email and its status', ['Filter by status: ready, emailed, replied, bounced.', 'Search, select several and act on them at once.', 'Import your own CSV or export everything.']),
+        ('lead', 'One sentence written for each business', ['The sentence is based on the business\'s own website, so it is specific and accurate.', 'Follows a pattern you set, in your own tone.', 'Read it and change it before anything is sent.']),
+        ('send', 'Preview, confirm, then send', ['See the exact email before it goes.', 'A daily limit and random gaps protect your Gmail account.', 'An opt-out line is added to every email.']),
+        ('job', 'Replies detected, follow-ups sent', ['Replies, bounces and unsubscribes are found in your inbox.', 'Everyone else gets up to two follow-ups in the same thread.', 'Runs by itself every day if you want it to.']) ] %}
+      {% for key, title, points in tour %}
+      <div class="tour-panel" role="tabpanel" id="panel-{{ key }}" aria-labelledby="tab-{{ key }}" {{ '' if loop.first else 'hidden' }}>
+        <div class="tour-text">
+          <h3 class="h-md">{{ title }}</h3>
+          <ul class="ticks">{% for p in points %}<li>{{ icon('check') }}<span>{{ p }}</span></li>{% endfor %}</ul>
+        </div>
+        <figure class="frame">
+          <div class="frame-bar"><span></span><span></span><span></span></div>
+          <img src="{{ url_for('static', filename='img/' ~ key ~ '.webp') }}" width="1920" height="1200" loading="lazy" alt="{{ title }}">
+        </figure>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="try">
+  <div class="wrap-wide try">
+    <div class="try-copy reveal">
+      <p class="kicker">Try it</p>
+      <h2 class="h-xl">See the email it would send.</h2>
+      <p class="lead">Change the details and watch the email update. In the app, the highlighted sentence is written from each business's own website.</p>
+      <form class="try-form" data-try>
+        <label class="field"><span>Business name</span><input type="text" name="biz" value="The Olive Tree" maxlength="60"></label>
+        <label class="field"><span>Type of business</span>
+          <select name="type">
+            <option value="restaurant">Restaurant</option><option value="dental clinic">Dental clinic</option><option value="hotel">Hotel</option>
+            <option value="manufacturer">Manufacturer</option><option value="accountant">Accountancy firm</option><option value="gym">Gym</option>
+          </select></label>
+        <div class="grid-fields">
+          <label class="field"><span>Your name</span><input type="text" name="me" value="Raj" maxlength="40"></label>
+          <label class="field"><span>Your company</span><input type="text" name="co" value="Vishverse AI" maxlength="60"></label>
+        </div>
+      </form>
+    </div>
+    <div class="mail try-mail reveal" aria-live="polite">
+      <div class="meta"><div>To <b data-out="to">hello@theolivetree.co.uk</b></div><div>Subject <b data-out="subject">AI automation for The Olive Tree</b></div></div>
+      <div class="mail-body">
+        <p data-out="greet">Hi The Olive Tree team,</p>
+        <p data-out="intro"></p>
+        <p><mark data-out="line"></mark></p>
+        <p data-out="close"></p>
+        <p>Would you be open to a short call in the next week or two?</p>
+        <p>Best regards,<br><span data-out="sign"></span></p>
+        <p class="mail-foot">If you'd rather not hear from us, just reply with "unsubscribe" and we won't email you again.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap-wide">
+    <div class="section-head reveal">
+      <p class="kicker">How it works</p>
+      <h2 class="h-xl">Set up once. Then it runs itself.</h2>
+      <p class="lead">About 15 minutes the first time. After that, a few clicks a day, or none.</p>
+    </div>
+    <ol class="steps-row">
+      <li class="reveal"><span class="num">1</span><h3 class="h-sm">Write your email</h3><p>Your name, company and the message you already send by hand.</p></li>
+      <li class="reveal"><span class="num">2</span><h3 class="h-sm">Connect Gmail</h3><p>With a Google App Password. Emails go from your address, not ours.</p></li>
+      <li class="reveal"><span class="num">3</span><h3 class="h-sm">Find businesses</h3><p>Pick a town and a business type. Emails are found for you.</p></li>
+      <li class="reveal"><span class="num">4</span><h3 class="h-sm">Preview and send</h3><p>Check each email, send, and let follow-ups happen automatically.</p></li>
     </ol>
-  </section>
-  <section class="card">
-    <h2 class="section-title">Built to be used responsibly</h2>
-    <p class="section-desc">Safe for your Gmail account and fair to the people you contact.</p>
-    <ul class="list plain">
-      <li>{{ icon('check') }}<div class="grow">Every email includes an opt-out, and opted-out addresses are never contacted again.</div></li>
-      <li>{{ icon('check') }}<div class="grow">Daily limits and random gaps between emails protect your Gmail account.</div></li>
-      <li>{{ icon('shield') }}<div class="grow">Passwords and keys are stored encrypted. Your data is visible only to you.</div></li>
-      <li>{{ icon('download') }}<div class="grow">Export or delete all your data at any time.</div></li>
+  </div>
+</section>
+
+<section class="section tint">
+  <div class="wrap-wide split">
+    <div class="reveal">
+      <p class="kicker">Responsible by design</p>
+      <h2 class="h-xl">Safe for your Gmail. Fair to the people you contact.</h2>
+      <p class="lead">Cold email works when it is personal, relevant and easy to stop. The app is built around that.</p>
+    </div>
+    <ul class="check-cards reveal">
+      <li>{{ icon('shield', 20) }}<div><h3 class="h-sm">Easy opt-out</h3><p>Every email says how to stop. Opted-out addresses are never emailed again.</p></div></li>
+      <li>{{ icon('clock', 20) }}<div><h3 class="h-sm">Human pace</h3><p>A daily limit you choose, and a random gap of a minute or two between emails.</p></div></li>
+      <li>{{ icon('check', 20) }}<div><h3 class="h-sm">You check first</h3><p>Nothing is sent until you have seen the preview and ticked the box.</p></div></li>
+      <li>{{ icon('download', 20) }}<div><h3 class="h-sm">Your data stays yours</h3><p>Passwords are encrypted. Export or delete everything at any time.</p></div></li>
     </ul>
-  </section>
-</div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap-wide faq">
+    <div class="section-head reveal">
+      <p class="kicker">FAQ</p>
+      <h2 class="h-xl">Questions people ask first.</h2>
+    </div>
+    <div class="faq-list reveal">
+      <details><summary>Is it really free?</summary><p>Yes. Business data comes from OpenStreetMap, emails go through your own Gmail, and Google's AI key has a free tier. There is nothing to pay us.</p></details>
+      <details><summary>Which address are the emails sent from?</summary><p>Your own Gmail or Google Workspace address. Replies come straight to your inbox, and you can see every sent email in your Sent folder.</p></details>
+      <details><summary>Is cold emailing businesses allowed?</summary><p>In the UK, emailing a company's general address (like info@) about something relevant to their business is generally allowed if you say who you are and offer an easy opt-out. Rules for sole traders and other countries differ. The <a href="{{ url_for('help_page') }}">guide</a> explains more. This is not legal advice.</p></details>
+      <details><summary>Where do the businesses come from?</summary><p>From OpenStreetMap, a free map built by volunteers. Coverage is good in towns and cities. You can also import your own list as a CSV file.</p></details>
+      <details><summary>How many businesses will have an email?</summary><p>Usually 3 to 5 in every 10. Many small businesses only list a phone number or a contact form.</p></details>
+      <details><summary>Can I change the email for one business?</summary><p>Yes. Open the business, edit the sentence or any detail, and the preview updates before you send.</p></details>
+      <details><summary>What happens when someone replies?</summary><p>The reply arrives in your Gmail as normal. The app notices it, marks the business as replied and stops all follow-ups to them.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap-wide cta-inner reveal">
+    <div><h2 class="h-xl">Send your first personal emails today.</h2><p class="lead">Create an account, connect Gmail and run your first search in about 15 minutes.</p></div>
+    <div class="hero-cta"><a class="btn primary pill lg" href="{{ url_for('signup') }}">Get started free</a><a class="btn pill lg" href="{{ url_for('help_page') }}">Read the guide</a></div>
+  </div>
+</section>
 {% endblock %}

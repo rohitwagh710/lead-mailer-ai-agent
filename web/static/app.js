@@ -91,4 +91,104 @@
     };
     poll();
   }
+
+  // ---------------------------------------------------------------- public website
+  var header = document.querySelector("[data-header]");
+  if (header) {
+    var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 4); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  // mobile drawer
+  var drawer = document.getElementById("drawer");
+  var opener = document.querySelector("[data-drawer-open]");
+  if (drawer && opener) {
+    var closeDrawer = function () {
+      drawer.hidden = true;
+      document.body.classList.remove("no-scroll");
+      opener.setAttribute("aria-expanded", "false");
+      opener.focus();
+    };
+    opener.addEventListener("click", function () {
+      drawer.hidden = false;
+      document.body.classList.add("no-scroll");
+      opener.setAttribute("aria-expanded", "true");
+      var first = drawer.querySelector("a, button");
+      if (first) first.focus();
+    });
+    drawer.addEventListener("click", function (e) {
+      if (e.target === drawer || e.target.closest("[data-drawer-close]")) closeDrawer();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !drawer.hidden) closeDrawer(); });
+  }
+
+  // product tour tabs (arrow keys move between tabs)
+  document.querySelectorAll("[data-tabs]").forEach(function (box) {
+    var tabs = Array.prototype.slice.call(box.querySelectorAll("[role=tab]"));
+    var select = function (tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t); });
+      t.addEventListener("keydown", function (e) {
+        var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+        if (j === null) return;
+        var next = tabs[(j + tabs.length) % tabs.length];
+        select(next); next.focus(); e.preventDefault();
+      });
+    });
+  });
+
+  // "Try it" live email preview
+  var tryForm = document.querySelector("[data-try]");
+  if (tryForm) {
+    var LINES = {
+      "restaurant": ["hospitality and dining", "table bookings, event enquiries, supplier orders and review responses"],
+      "dental clinic": ["private dental care", "appointment booking, patient reminders, treatment enquiries and recall letters"],
+      "hotel": ["hospitality and guest stays", "booking enquiries, guest messages, housekeeping schedules and review replies"],
+      "manufacturer": ["manufacturing and production", "order processing, quoting, production reporting and quality documentation"],
+      "accountant": ["accounting and tax services", "client onboarding, document collection, deadline reminders and routine reporting"],
+      "gym": ["fitness and memberships", "membership enquiries, class bookings, renewal reminders and member messages"]
+    };
+    var out = function (k) { return tryForm.closest(".try").querySelector('[data-out="' + k + '"]'); };
+    var mark = out("line");
+    var render = function () {
+      var biz = tryForm.biz.value.trim() || "The Olive Tree";
+      var me = tryForm.me.value.trim() || "Raj";
+      var co = tryForm.co.value.trim() || "Vishverse AI";
+      var l = LINES[tryForm.type.value];
+      var slug = biz.toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "") || "business";
+      out("to").textContent = "hello@" + slug + ".co.uk";
+      out("subject").textContent = "AI automation for " + biz;
+      out("greet").textContent = "Hi " + biz + " team,";
+      out("intro").textContent = "I came across " + biz + " and wanted to introduce myself. I'm the Tech Lead of " + co +
+        ", a UK-based AI solutions company helping businesses improve efficiency through AI automation.";
+      mark.textContent = "Given " + biz + "'s work in " + l[0] + ", I believe there could be opportunities to add value through AI automation of " + l[1] + ".";
+      out("close").textContent = "We're a small, hands-on team that builds tailored solutions that deliver real value. I'd be keen to explore whether we could support " + biz + ".";
+      out("sign").textContent = me + ", Tech Lead, " + co;
+    };
+    tryForm.addEventListener("submit", function (e) { e.preventDefault(); });
+    tryForm.addEventListener("input", render);
+    tryForm.type.addEventListener("change", function () {
+      render(); mark.classList.add("flash-on"); setTimeout(function () { mark.classList.remove("flash-on"); }, 400);
+    });
+    render();
+  }
+
+  // reveal sections as they scroll into view (skips what is already visible)
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add("pending"); io.observe(el);
+    });
+  }
 })();

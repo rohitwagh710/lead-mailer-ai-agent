@@ -46,17 +46,41 @@
     </header>
     <main class="content {% block width %}{% endblock %}">
 {% else %}
-<header class="topbar">
-  <div class="wrap">
+{% set on_home = ep == 'home' %}
+<header class="site-header" data-header>
+  <div class="wrap-wide site-header-inner">
     {% include "_brand.html" %}
-    <nav class="topnav">
-      <a href="{{ url_for('help_page') }}">Guide</a>
-      <a href="{{ url_for('login') }}">Log in</a>
-      <a class="btn primary" href="{{ url_for('signup') }}">Create account</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="{{ url_for('home') }}#product">Product</a>
+      <a href="{{ url_for('home') }}#try">Try it</a>
+      <a href="{{ url_for('home') }}#how">How it works</a>
+      <a href="{{ url_for('home') }}#faq">FAQ</a>
+      <a href="{{ url_for('help_page') }}" class="{{ 'active' if ep == 'help_page' }}">Guide</a>
     </nav>
+    <div class="site-actions">
+      <a class="site-login" href="{{ url_for('login') }}">Log in</a>
+      <a class="btn primary pill" href="{{ url_for('signup') }}">Get started</a>
+      <button class="btn icon site-menu" type="button" data-drawer-open aria-label="Open menu" aria-controls="drawer" aria-expanded="false">{{ icon('menu', 18) }}</button>
+    </div>
   </div>
 </header>
-<main><div class="wrap">
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="drawer-head">{% include "_brand.html" %}<button class="btn icon" type="button" data-drawer-close aria-label="Close menu">{{ icon('x', 18) }}</button></div>
+    <nav class="drawer-nav">
+      <a href="{{ url_for('home') }}#product" data-drawer-close>Product</a>
+      <a href="{{ url_for('home') }}#try" data-drawer-close>Try it</a>
+      <a href="{{ url_for('home') }}#how" data-drawer-close>How it works</a>
+      <a href="{{ url_for('home') }}#faq" data-drawer-close>FAQ</a>
+      <a href="{{ url_for('help_page') }}">Guide</a>
+    </nav>
+    <div class="drawer-foot">
+      <a class="btn pill block" href="{{ url_for('login') }}">Log in</a>
+      <a class="btn primary pill block" href="{{ url_for('signup') }}">Get started</a>
+    </div>
+  </div>
+</div>
+{% block main_open %}<main class="page"><div class="wrap">{% endblock %}
 {% endif %}
       {% include "_flashes.html" %}
       {% if in_app and not current_user.email_verified and ep != 'verify_pending' %}
@@ -68,7 +92,7 @@
   </div>
 </div>
 {% else %}
-</div></main>
+{% block main_close %}</div></main>{% endblock %}
 {% include "_footer.html" %}
 {% endif %}
 {% endblock %}
