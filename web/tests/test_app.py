@@ -347,5 +347,17 @@ class SheetCheck(unittest.TestCase):
         self.assertIn("Continuing without the sheet check", log)
 
 
+class FriendlyErrors(unittest.TestCase):
+    def test_connection_error_is_readable(self):
+        import requests
+        from worker import friendly_error
+        req = requests.Request("GET", "https://nominatim.openstreetmap.org/search").prepare()
+        msg = friendly_error(requests.exceptions.ConnectionError("Max retries exceeded ProxyError", request=req))
+        self.assertIn("Could not connect to nominatim.openstreetmap.org", msg)
+        self.assertNotIn("ProxyError", msg)
+        self.assertIn("too long", friendly_error(requests.exceptions.ReadTimeout()))
+        self.assertEqual(friendly_error(RuntimeError("Plain message")), "Plain message")
+
+
 if __name__ == "__main__":
     unittest.main()

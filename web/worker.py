@@ -51,6 +51,20 @@ def _schedule_daily():
             queue_job(user.id, "send", {"auto": True})
 
 
+def friendly_error(ex):
+    """Turn library errors into a sentence a user can act on."""
+    import requests
+    if isinstance(ex, requests.exceptions.Timeout):
+        return "A website took too long to answer. Please try again in a few minutes."
+    if isinstance(ex, requests.exceptions.ConnectionError):
+        host = getattr(getattr(ex, "request", None), "url", "") or ""
+        host = host.split("/")[2] if host.count("/") >= 2 else "an outside service"
+        return f"Could not connect to {host}. Check the internet connection and try again in a few minutes."
+    if isinstance(ex, requests.exceptions.HTTPError):
+        return f"An outside service returned an error ({ex.response.status_code if ex.response is not None else 'unknown'}). Please try again later."
+    return str(ex) or ex.__class__.__name__
+
+
 def run_once(app):
     from engine import Cancelled, run_job
     with app.app_context():
@@ -68,8 +82,9 @@ def run_once(app):
         except Exception as ex:
             db.session.rollback()
             app.logger.error("job %s failed: %s", job.id, traceback.format_exc())
-            job.status, job.summary = "failed", str(ex)[:300]
-            job.log = (job.log or "") + f"Error: {ex}\n"
+            msg = friendly_error(ex)
+            job.status, job.summary = "failed", msg[:300]
+            job.log = (job.log or "") + f"Error: {msg}\n"
         job.finished_at = utcnow()
         db.session.commit()
         db.session.remove()
