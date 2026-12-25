@@ -11,6 +11,8 @@ Total running cost: **₹0 / $0**. It uses OpenStreetMap, the free Gemini API ti
 
 ![Website](docs/screenshots/home.png)
 
+The full story of how I built it, with the problems I hit and the decisions I made, is in [docs/project-writeup.md](docs/project-writeup.md) ([PDF](docs/project-writeup.pdf)).
+
 ---
 
 ## The problem
