@@ -1,0 +1,119 @@
+1
+00:00:00,600 --> 00:00:01,556
+Hi, I'm Rohit.
+
+2
+00:00:01,556 --> 00:00:02,923
+This is Lead Mailer
+
+3
+00:00:02,923 --> 00:00:05,040
+an AI agent I built to automate
+
+4
+00:00:05,040 --> 00:00:07,363
+cold outreach to local businesses.
+
+5
+00:00:07,913 --> 00:00:10,355
+At work, I used to find businesses by hand
+
+6
+00:00:10,355 --> 00:00:11,605
+hunt for their emails
+
+7
+00:00:11,605 --> 00:00:12,854
+rewrite every message
+
+8
+00:00:12,854 --> 00:00:15,012
+and chase follow-ups in a spreadsheet.
+
+9
+00:00:15,012 --> 00:00:16,035
+So I automated it.
+
+10
+00:00:16,585 --> 00:00:18,984
+You type a place and a type of business.
+
+11
+00:00:18,984 --> 00:00:21,263
+The agent finds them on OpenStreetMap
+
+12
+00:00:21,263 --> 00:00:23,422
+then visits each website to pull out
+
+13
+00:00:23,422 --> 00:00:24,381
+a contact email.
+
+14
+00:00:24,931 --> 00:00:27,841
+Next, Google's Gemini reads that website and writes
+
+15
+00:00:27,841 --> 00:00:29,895
+one sentence just for that business
+
+16
+00:00:29,895 --> 00:00:31,607
+so every email feels personal.
+
+17
+00:00:32,157 --> 00:00:34,189
+Emails go out from my own Gmail
+
+18
+00:00:34,189 --> 00:00:36,411
+with a daily limit and random gaps.
+
+19
+00:00:36,411 --> 00:00:37,999
+The agent reads my inbox
+
+20
+00:00:37,999 --> 00:00:39,650
+spots replies and bounces
+
+21
+00:00:39,650 --> 00:00:41,428
+and sends polite follow-ups.
+
+22
+00:00:41,978 --> 00:00:44,099
+Every lead syncs to a Google Sheet.
+
+23
+00:00:44,099 --> 00:00:45,736
+And there's a full web app
+
+24
+00:00:45,736 --> 00:00:48,585
+built with Flask, with sign-up, encrypted keys
+
+25
+00:00:48,585 --> 00:00:49,798
+and background jobs.
+
+26
+00:00:50,348 --> 00:00:51,327
+It's all Python
+
+27
+00:00:51,327 --> 00:00:52,428
+tested end to end
+
+28
+00:00:52,428 --> 00:00:54,142
+and it costs nothing to run.
+
+29
+00:00:54,142 --> 00:00:55,672
+The code is on my GitHub.
+
+30
+00:00:55,672 --> 00:00:56,896
+Thanks for watching.

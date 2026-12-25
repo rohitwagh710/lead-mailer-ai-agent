@@ -11,6 +11,10 @@ Total running cost: **₹0 / $0**. It uses OpenStreetMap, the free Gemini API ti
 
 ![Website](docs/screenshots/home.png)
 
+**1-minute demo video (with voice and English subtitles):** [watch lead-mailer-demo.mp4](https://github.com/rohitwagh710/lead-mailer-ai-agent/blob/main/docs/demo/lead-mailer-demo.mp4)
+
+[![Lead Mailer demo video](docs/demo/poster.jpg)](https://github.com/rohitwagh710/lead-mailer-ai-agent/blob/main/docs/demo/lead-mailer-demo.mp4)
+
 The full story of how I built it, with the problems I hit and the decisions I made, is in [docs/project-writeup.md](docs/project-writeup.md) ([PDF](docs/project-writeup.pdf)).
 
 ---
