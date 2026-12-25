@@ -40,7 +40,7 @@ Example of a personal line the AI wrote from a real company's website:
 
 ## Where the AI is used
 
-The LLM (Google Gemini) does one job: it reads the text of each business's own website and writes the one sentence that makes the email personal. Everything else (searching, finding emails, sending, reading the inbox, follow-ups, the sheet) is ordinary, deterministic Python. That split is deliberate: the steps that must be reliable and safe are code, and the AI is used only where language is needed. In other words, this is an **LLM-powered workflow agent**, not an autonomous agent that plans its own steps.
+The LLM (Google Gemini) does one job: it reads the text of each business's own website and writes the one sentence that makes the email personal. Everything else (searching, finding emails, sending, reading the inbox, follow-ups, the sheet) is ordinary, deterministic Python. That split is deliberate: the steps that must be reliable and safe are code, and the AI is used only where language is needed. In other words, it is an **AI agent** that follows a fixed workflow: the AI writes, and the code decides the steps.
 
 ## Engineering decisions
 
